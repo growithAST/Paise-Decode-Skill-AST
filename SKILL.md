@@ -2,7 +2,9 @@
 name: paisa-decode-reels
 description: >-
   Makes Indian money / business explainer videos in the measured "decode the business" finance style, 9:16
-  Shorts/Reels or 16:9 long form: an endless warm-cream dot-grid canvas the camera glides and whips across, white
+  Shorts/Reels or 16:9 long form: smooth dot-free backdrops, true 3D isometric dioramas (roads, moving cars, land
+  plots, a petrol pump building up, tilt-shift) and glossy 3D clay characters rendered with three.js, ruled-notebook
+  cards, green-vs-red VS boards, status pills, a cream canvas the camera glides and whips across, white
   floating UI cards, a top-right money HUD that ticks ("HAATH MEIN ₹2"), 2.5D blob mascots and props with contact
   shadows and pill labels, dark indigo statement boards with one sunflower keyword, colour boards with giant
   count-up numbers, rupee maths cards, stamps, and a synced procedural SFX + music bed. Every rule is measured from
@@ -70,7 +72,7 @@ rendering any video."**
 | 1 | `preel.py init PROJECT --aspect 9:16` (PROJECT = a folder they choose, e.g. `videos/chai-tapri`) | — |
 | 2 | **Script** (topic only): paradox-number hook ≤ 5 s → money traced step by step (HUD) → the reveal → contrast → one-line lesson → CTA. Words = length × 2.5 (~150 wpm). If the user's project has its own script / voice rules file, follow it too. Wait for OK. | approve, record |
 | 3 | **Voice** (when given): `preel.py transcribe PROJECT VOICE --lang hi`, read `work/lines.txt` + `words_index.txt`. | send the path |
-| 4 | **Plan**: write `PROJECT/plan.json` from `references/scene_planning.md` (templates, HUD keys, camera keys, props). Props that need a real image → `preel.py prompts PROJECT` and show `work/prop_prompts.md`; cut their images with `preel.py cutout PROJECT IMAGE NAME`. | make prop images (optional) |
+| 4 | **Plan**: start from `examples/zameen_pump_v3/plan.json` (the default v3 look: dot-free, 3D diorama + 3D character, boards, notebook, VS); the camera on 2D scenes is automatic, so leave out `cam` keys unless you need a special move. Write `PROJECT/plan.json` from `references/scene_planning.md` (templates, HUD keys, camera keys, props). Props that need a real image → `preel.py prompts PROJECT` and show `work/prop_prompts.md`; cut their images with `preel.py cutout PROJECT IMAGE NAME`. | make prop images (optional) |
 | 5 | `preel.py build PROJECT` (scene + SFX + bed + composition + lint), then `preel.py storyboard PROJECT`. **Show storyboard.png + storyboard.md and STOP.** | OK or notes |
 | 6 | Notes → edit plan → build → storyboard → show → stop. | OK |
 | 7 | On the user's OK only: `preel.py approve PROJECT` → `preel.py render PROJECT` → `preel.py score PROJECT <mp4>` → give the MP4 path and the score lines. | watch |
@@ -82,6 +84,9 @@ it never replaces the storyboard OK.
 ## What the pieces do
 - `build_scene.py`: plan → `comp/scene.json` (absolute times, voice word sync, camera keys, storyboard times per
   camera stop, and the SFX cue list derived from the same numbers the engine animates).
+- `three_diorama.mjs`: the true 3D layer (three.js, bundled, runs in the same page): iso dioramas with the measured
+  41° / 15° camera + tilt-shift, buildings that build up, looping cars, signposts; glossy `character3d` / `mascot3d`;
+  `.glb` models (`glb3d`). Storyboard, preview and render all show it, with no separate pre-render.
 - `pd_engine.js`: the canvas engine, a pure function of time (no random, no clock) at 1080×1920 or 1920×1080:
   surfaces, world camera with motion blur on whips, all items, HUD, sub lines, transitions (cut, whip, zoom, dissolve).
 - `make_sfx.py` / `mix_audio.py`: 30 synthesized sounds + a light 108–112 bpm groove; absolute levels with or without

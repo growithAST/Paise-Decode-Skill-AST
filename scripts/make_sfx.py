@@ -4,7 +4,7 @@
   make_sfx.py OUT_DIR [--bed-seconds 60] [--bpm 108] [--seed 3]
 UI sounds: pop, pop_hi, key, type, word, word_hi, tick, tick_row, check, cross, cut
 Motion:    swoosh, swish, whoosh, whoosh_up, glide, fall, paper, swell
-Physics:   thud, boing, coin, stamp, clack
+Physics:   thud, boing, coin, stamp, clack · Paper: scribble (pen), marker (hand-drawn ring)
 Money:     ding, cash, hud_down, hud_up, impact (deep bass hit for dark statement boards)
 Bed:       bed.wav, a light high-pace groove (soft kick, shaker 8ths, plucked I-V-vi-IV chords, sub)
            made to sit 20-25 dB under a voice or alone at a low level [M bible §7].
@@ -83,6 +83,9 @@ def kit(rng):
     t = T(0.45); K['fall'] = norm(np.sin(2 * np.pi * np.cumsum(1400 - 900 * t / 0.45) / SR) * np.linspace(0.2, 1, len(t)) * 0.4, 0.4)
     n = int(SR * 0.3); K['paper'] = norm(bp(rng.normal(0, 1, n), 1500, 6000) * (np.abs(np.sin(np.linspace(0, 9, n))) ** 3) * env(n, 0.01, 0.12), 0.5)
     t = T(1.4); K['swell'] = norm(lp(noise(rng, 1.4), 1200) * (t / 1.4) ** 2 * (t < 1.2) + 0.3 * np.sin(2 * np.pi * 220 * t) * (t / 1.4) ** 3, 0.5)
+    n = int(SR * 0.7); sc = bp(rng.normal(0, 1, n), 2500, 7000) * (0.5 + 0.5 * np.abs(np.sin(np.linspace(0, 40, n)))) ** 2
+    K['scribble'] = norm(sc * env(n, 0.01, 0.5) * np.clip(np.linspace(1.2, 0, n), 0, 1), 0.4)          # pen on paper
+    n = int(SR * 0.55); K['marker'] = norm(bp(rng.normal(0, 1, n), 1200, 5000) * np.sin(np.linspace(0, np.pi, n)) ** 1.5, 0.45)   # marker ring
     t = T(0.35); K['thud'] = norm(np.sin(2 * np.pi * (55 + 90 * np.exp(-t * 30)) * t) * env(len(t), 0.001, 0.09) + 0.3 * lp(rng.normal(0, 1, len(t)), 800) * env(len(t), 0.0005, 0.02), 0.9)
     t = T(0.45); f = 170 + 150 * np.sin(2 * np.pi * 11 * t) * np.exp(-t * 6); K['boing'] = norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.002, 0.16), 0.6)
     t = T(0.6); K['coin'] = norm(sum(a * np.sin(2 * np.pi * f * t) * env(len(t), 0.0005, d) for f, a, d in ((2093, 1, 0.12), (3136, 0.7, 0.09), (4186, 0.4, 0.06), (5274, 0.25, 0.05))), 0.55)

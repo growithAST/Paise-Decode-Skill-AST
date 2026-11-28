@@ -20,7 +20,15 @@
     mistTop: '#EEF1F6', mistBot: '#E1E6EF',
     blobs: ['#D9CBF7', '#F6CBE2', '#F6E3A4', '#C3CFF2', '#CDEBD9'],
     // full-bleed colour boards [M] edge colour; centre = edge lifted ~12 %
-    boards: { red: '#CC2A30', yellow: '#F5B61A', green: '#1A956A', blue: '#1D4DB0', orange: '#E2580F', indigo: '#241C4A', black: '#0F0E14', teal: '#0E7A60', maroon: '#7A1020' },
+    boards: { red: '#7E1118', yellow: '#F5B416', green: '#17825C', blue: '#234BA7', orange: '#D34F01', purple: '#392495', indigo: '#241C4A', black: '#0F0E14', teal: '#0E7A60', maroon: '#7A1020', slate: '#302C39' },
+    boardsLit: { red: '#B81D28', yellow: '#FED048', green: '#21A577', blue: '#366AD1', orange: '#F07020', purple: '#5236C8', indigo: '#3A2B72', black: '#1C1A24', teal: '#17A07E', maroon: '#A0202E', slate: '#3D3848' },
+    // [M] 1.1M reference: dot-free backdrops by default (dots = opt-in legacy "dots": true)
+    dots: false, tabletop: '#D7C5A9', tableLit: '#DFCFB5', tableEdge: '#C9B697',
+    nightTop: '#1A1833', nightLit: '#231F45', nightEdge: '#0C0A19', nightBlobs: ['#31285D', '#786DCC', '#222251', '#4A3A8C'],
+    lavender: '#DFD5F4', lavenderLit: '#ECE5FA', lavBlobs: ['#F6CBE2', '#BFE3C9', '#D3C6F5', '#F9E3B5'],
+    peachBg: '#FDE0C3', peachLit: '#FFF0DF', peachBlobs: ['#FCCD8A', '#E8BBBB', '#F6CBE2', '#FDE7A8'],
+    vsGreen: '#1C9E71', vsRed: '#D12F35', vsSlate: '#373342', vsBadge: '#FFF9F4', boardNavy: '#221B2F', accentOrange: '#E65C00',
+    paper: '#FFFCF6', rule: '#E3E8F0', margin: '#F3B9C1', inkDark: '#221D28', inkRed: '#E23643', inkBlue: '#253C99', fHand: 'Kalam',
     // ink + accents [M]
     ink: '#141414', inkSoft: '#6C6663', white: '#FFFFFF', yellow: '#FDC83F', red: '#E8265E', orange: '#F26B21',
     green: '#2FB36A', navy: '#1E1B33', pillBg: '#FBF6EF', pillRed: '#D1213F', stripe: '#FE3A59',
@@ -135,7 +143,7 @@
     const st = { a: 1, s: 1, sx: 1, sy: 1, dx: 0, dy: 0, rot: 0, h: 0, k: 1 };
     const t0 = it.at ?? 0, x = t - t0, d = it.dur || 0.5;
     if (x < 0) { st.a = 0; return st; }
-    const SELF = ['kicker', 'number', 'stamp', 'headline', 'statement', 'quote', 'coins', 'bars', 'compare', 'arrow', 'math', 'progress', 'barrier', 'block'];
+    const SELF = ['notebook', 'kicker', 'number', 'stamp', 'headline', 'statement', 'quote', 'coins', 'bars', 'compare', 'arrow', 'math', 'progress', 'barrier', 'block'];
     const en = it.enter || (SELF.includes(it.type) ? 'self' : 'pop');
     if (en === 'pop') {           // [M] scale overshoot then settle (bible §3.2)
       const k = spring(x, d, 0.5); st.s = lerp(0.55, 1, k); st.a = clamp(x / 0.12, 0, 1); st.dy = (1 - k) * 30; st.k = clamp(x / d, 0, 1);
@@ -171,22 +179,77 @@
   }
 
   /* ---------------- surfaces ---------------- */
+  let PD3D_OK = false;
+  function radial(c, lit, mid, edge) {
+    const g = c.createRadialGradient(CX, H * 0.42, 0, CX, CY, Math.hypot(W, H) * 0.62); g.addColorStop(0, lit); g.addColorStop(0.45, mid); g.addColorStop(1, edge);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  }
+  function bokeh(c, sc, t, cam, cols, alpha) {   // [M] soft out-of-focus blobs r ~ 100 px @1080p, slow drift + parallax
+    const n = sc.blobs || 5, seed = sc.seed || 11, k = Math.min(W, H) / 1080;
+    for (let i = 0; i < n; i++) {
+      const bx = W * (0.06 + 0.88 * hash(seed, i * 3)) + Math.sin(t * 0.22 + i) * 30 * k - (cam.x - 540) * 0.2 * cam.z;
+      const by = H * (0.06 + 0.88 * hash(seed, i * 3 + 1)) + Math.cos(t * 0.18 + i * 2) * 36 * k - (cam.y - 960) * 0.2 * cam.z;
+      const br = (90 + 110 * hash(seed, i * 3 + 2)) * k * 1.4, col = cols[i % cols.length];
+      const g = c.createRadialGradient(bx, by, 0, bx, by, br); g.addColorStop(0, rgba(col, alpha)); g.addColorStop(0.6, rgba(col, alpha * 0.6)); g.addColorStop(1, rgba(col, 0));
+      c.fillStyle = g; c.fillRect(bx - br, by - br, br * 2, br * 2);
+    }
+  }
+  function moon(c, t) {   // crescent moon with a soft halo (night scenes)
+    const k = Math.min(W, H) / 1080, x = W * 0.84, y = H * (WIDE ? 0.2 : 0.14) + Math.sin(t * 0.5) * 6 * k, r = 46 * k;
+    const g = c.createRadialGradient(x, y, r * 0.5, x, y, r * 3); g.addColorStop(0, 'rgba(142,124,255,0.35)'); g.addColorStop(1, 'rgba(142,124,255,0)'); c.fillStyle = g; c.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.arc(x + r * 0.45, y - r * 0.3, r * 0.85, 0, 7, true); c.fillStyle = '#9C8CFF'; c.fill('evenodd'); c.restore();
+    c.fillStyle = '#F5C842'; c.beginPath(); c.arc(x + r * 0.95, y - r * 0.15, 4 * k, 0, 7); c.fill();
+  }
+  const tsA = document.createElement('canvas'), tsB = document.createElement('canvas');
+  function tiltShift(c, src, amt) {   // blur the top and bottom bands, keep the middle band sharp [M]
+    if (!amt) return;
+    for (const cv of [tsA, tsB]) { if (cv.width !== W) { cv.width = W; cv.height = H; } }
+    const a = tsA.getContext('2d'), b = tsB.getContext('2d');
+    a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, W, H); a.filter = `blur(${Math.round(Math.min(W, H) * 0.012 * amt)}px)`; a.drawImage(src, 0, 0, W, H); a.filter = 'none';
+    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
+    const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.24, 'rgba(0,0,0,0)'); g.addColorStop(0.72, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    b.fillStyle = g; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'source-in'; b.drawImage(tsA, 0, 0); b.globalCompositeOperation = 'source-over';
+    c.drawImage(tsB, 0, 0);
+  }
   function surface(c, sc, t, cam) {
     const kind = sc.surface || 'canvas';
-    if (kind === 'canvas') {
+    if (kind === 'diorama3d') {   // true 3D iso diorama (three_diorama.mjs) + 2D tilt-shift [M sharp band 25-70 % of height]
+      c.fillStyle = '#F9E6D2'; c.fillRect(0, 0, W, H);
+      if (window.PD3D && PD3D_OK) { const D = window.PD3D.diorama(sc._key, sc, t); sc._project = D.project; c.drawImage(D.canvas, 0, 0, W, H); tiltShift(c, D.canvas, sc.tilt ?? 1); }
+      return;
+    }
+    if (kind === 'tabletop') { radial(c, ST.tableLit, ST.tabletop, ST.tableEdge); return; }
+    if (kind === 'night_bokeh') { radial(c, ST.nightLit, ST.nightTop, ST.nightEdge); bokeh(c, sc, t, cam, ST.nightBlobs, 0.55); if (sc.moon) moon(c, t); return; }
+    if (kind === 'pastel_bokeh') { radial(c, ST.lavenderLit, ST.lavender, ST.lavender); bokeh(c, sc, t, cam, ST.lavBlobs, 0.8); return; }
+    if (kind === 'peach_bokeh') { radial(c, ST.peachLit, ST.peachLit, ST.peachBg); bokeh(c, sc, t, cam, ST.peachBlobs, 0.8); return; }
+    if (kind === 'split_vs') {   // [M] halves split at 50 %, each with a soft lit centre; badge drawn on top in drawScene
+      const L = ST[sc.left] || sc.left || ST.vsGreen, Rr = ST[sc.right] || sc.right || ST.vsRed;
+      const splitX = CX + ((sc.splitX ?? 540) - cam.x) * cam.z, splitY = CY + ((sc.splitY ?? 960) - cam.y) * cam.z;
+      for (const [cc, side] of [[L, 0], [Rr, 1]]) {
+        const x0 = WIDE ? (side ? splitX : -W) : -W, y0 = WIDE ? -H : (side ? splitY : -H), w = WIDE ? (side ? 2 * W : splitX + W) : 3 * W, h = WIDE ? 3 * H : (side ? 2 * H : splitY + H);
+        c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
+        const hx = WIDE ? (side ? splitX + CX * cam.z * 0.5 : splitX - CX * cam.z * 0.5) : CX, hy = WIDE ? CY : (side ? splitY + CY * cam.z * 0.5 : splitY - CY * cam.z * 0.5);
+        const g = c.createRadialGradient(hx, hy, 0, hx, hy, Math.hypot(CX, CY) * 0.9 * cam.z); g.addColorStop(0, shade(cc, 1.12)); g.addColorStop(1, shade(cc, 0.94));
+        c.fillStyle = g; c.fillRect(x0, y0, w, h); c.restore();
+      }
+      return;
+    }
+    if (kind === 'canvas' || kind === 'cream_smooth') {
       c.fillStyle = ST.cream; c.fillRect(0, 0, W, H);
       // warm radial glow, drifts slowly [M] centre near frame middle, radius ~ 0.45 of the long side
       const gx = W * ST.glowX + Math.sin(t * 0.21) * W * 0.05, gy = H * (WIDE ? ST.glowY : 0.42) + Math.cos(t * 0.17) * H * 0.03, R = Math.max(W, H) * ST.glowR;
       const g = c.createRadialGradient(gx, gy, 0, gx, gy, R); g.addColorStop(0, ST.creamGlow); g.addColorStop(0.5, 'rgba(244,214,196,0.35)'); g.addColorStop(1, 'rgba(244,214,196,0)');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      // dot grid in world space (moves with the camera: this is what sells the glide)
+      // dot grid in world space: LEGACY, opt-in only ("dots": true on the scene or in style) [1.1M reference: dot-free]
+      if (!(sc.dots ?? S.dots ?? ST.dots)) return;
       const z = cam.z, gap = ST.dotGap * z, r = Math.max(1.1, ST.dotR * z);
       const ox = ((CX - cam.x * z) % gap + gap) % gap, oy = ((CY - cam.y * z) % gap + gap) % gap;
       c.fillStyle = ST.dot;
       for (let y = oy - gap; y < H + gap; y += gap) for (let x = ox - gap; x < W + gap; x += gap) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
     } else if (kind === 'board') {
-      const edge = ST.boards[sc.color] || sc.color || ST.boards.red, mid = shade(edge, sc.color === 'black' ? 1.08 : 1.14);
-      const g = c.createRadialGradient(CX, CY * 0.9, 0, CX, CY, Math.hypot(W, H) * 0.6); g.addColorStop(0, mid); g.addColorStop(1, edge);
+      const edge = ST.boards[sc.color] || sc.color || ST.boards.red, mid = ST.boardsLit[sc.color] || shade(edge, sc.color === 'black' ? 1.08 : 1.3);
+      // [M] boards stay close to their edge colour; the lit glow sits in the middle ~half (1.1M reference)
+      const g = c.createRadialGradient(CX, CY * 0.9, 0, CX, CY, Math.hypot(W, H) * 0.6); g.addColorStop(0, mid); g.addColorStop(0.5, edge); g.addColorStop(1, shade(edge, 0.94));
       c.fillStyle = g; c.fillRect(0, 0, W, H);
     } else if (kind === 'indigo' || kind === 'slate') {
       const a = kind === 'indigo' ? ST.indigoIn : ST.slateIn, b = kind === 'indigo' ? ST.indigoOut : ST.slateOut;
@@ -563,10 +626,14 @@
     const txt = (it.prefix ?? '₹') + (it.decimals ? v.toFixed(it.decimals) : Math.round(v).toLocaleString('en-IN'));
     font(c, ST.fHero, size, 900); track(c, -size * 0.04); const tw = c.measureText(txt).width;
     let uw = 0; if (it.unit) { font(c, ST.fHero, size * 0.36, 900); track(c, 0); uw = c.measureText(it.unit).width + size * 0.06; }
-    c.save(); c.globalAlpha *= clamp(x / 0.1, 0, 1); c.scale(lerp(1.25, 1, k), lerp(1.25, 1, k));
+    const fit = Math.min(1, (it.maxW || W * 0.86 / ZMAX) / Math.max(1, tw + uw));   // fit the frame even at the scene's deepest camera punch
+    c.save(); c.globalAlpha *= clamp(x / 0.1, 0, 1); c.scale(lerp(1.25, 1, k) * fit, lerp(1.25, 1, k) * fit);
     font(c, ST.fHero, size, 900); track(c, -size * 0.04); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     if (it.glow) { c.shadowColor = rgba(it.glow.startsWith('#') ? it.glow : ST[it.glow] || '#FDC83F', 0.6); c.shadowBlur = size * 0.25; }
-    c.fillStyle = it.color ? (ST[it.color] || it.color) : '#FFFFFF'; c.fillText(txt, -(tw + uw) / 2, size * 0.36);
+    c.fillStyle = it.color ? (ST[it.color] || it.color) : '#FFFFFF';
+    const smear = it.smear === false ? 0 : (1 - cnt) * size * 0.32;
+    if (smear > 1) { const a0 = c.globalAlpha; for (let j = 1; j <= 5; j++) { c.globalAlpha = a0 * 0.16; c.fillText(txt, -(tw + uw) / 2 - smear * j / 5, size * 0.36); c.fillText(txt, -(tw + uw) / 2 + smear * j / 5, size * 0.36); } c.globalAlpha = a0; }
+    c.fillText(txt, -(tw + uw) / 2, size * 0.36);
     if (it.unit) { font(c, ST.fHero, size * 0.36, 900); track(c, 0); c.fillText(it.unit, -(tw + uw) / 2 + tw + size * 0.06, size * 0.36); }
     c.restore(); track(c, 0);
   }
@@ -619,8 +686,55 @@
     void st;
   }
 
-  const DRAW = { card: drawCard, mascot: drawMascot, person: drawPerson, note: drawNote, image: drawImage, pill: drawPill, text: drawText, phone: drawPhone, cup: drawCup };
-  const DRAW_T = { math: drawMath, kicker: drawKicker, number: drawNumber, stamp: drawStamp, headline: drawHeadline, statement: drawStatement, quote: drawQuote, coins: drawCoins, barrier: drawBarrier, bars: drawBars, compare: drawCompare, arrow: drawArrow, progress: drawProgress, block: drawBlock };
+  // ruled notebook paper on the tabletop [M]: paper #FFFCF6, rules every 90 px, pink margin at 130 px, tilt -0.8 deg,
+  // handwritten lines appear left to right; "check" draws a tick, "circle" rings a word in red, "strike" crosses it
+  function drawNotebook(c, it, t, st) {
+    const w = it.w || (WIDE ? 1236 : 930), h = it.h || (WIDE ? 929 : 1300), x0 = -w / 2, y0 = -h / 2;
+    const k = WIDE ? w / 1236 : 1.0;   // tall frames keep the measured 1080p ruling + text size so the writing stays readable
+    c.save(); c.rotate((it.tilt ?? -0.8) * Math.PI / 180);
+    softShadow(c, () => rr(c, x0, y0, w, h, 6 * k), ST.paper, [[0, 6, 16, 0.12], [0, 22, 48, 0.16]]);
+    c.strokeStyle = ST.rule; c.lineWidth = 2.2 * k;
+    for (let y = y0 + 96 * k; y < y0 + h - 20 * k; y += 90 * k) { c.beginPath(); c.moveTo(x0 + 8, y); c.lineTo(x0 + w - 8, y); c.stroke(); }
+    c.strokeStyle = ST.margin; c.lineWidth = 2.6 * k; c.beginPath(); c.moveTo(x0 + 130 * k, y0 + 4); c.lineTo(x0 + 130 * k, y0 + h - 4); c.stroke();
+    (it.lines || []).forEach((ln, i) => {
+      const x = t - ((it.at || 0) + (ln.at ?? i * 0.9)); if (x < 0) return;
+      const size = (ln.size || (i === 0 && it.title !== false ? 58 : 66)) * k, ly = y0 + 96 * k + (ln.row ?? (i === 0 ? 0 : i + 0.6)) * 90 * k - 18 * k;
+      font(c, ST.fHand, size, 700); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      const col = { dark: ST.inkDark, red: ST.inkRed, blue: ST.inkBlue }[ln.color || 'dark'] || ln.color, lx = x0 + 170 * k;
+      const tw = c.measureText(ln.text).width, rev = clamp(x / Math.max(0.35, ln.text.length * 0.035), 0, 1);
+      c.save(); c.beginPath(); c.rect(lx - 10, ly - size * 1.2, (tw + 20) * rev, size * 1.6); c.clip(); c.fillStyle = col; c.fillText(ln.text, lx, ly); c.restore();
+      const after = x - Math.max(0.35, ln.text.length * 0.035);
+      if (ln.check && after > 0) {   // tick drawn in two strokes
+        const q = clamp(after / 0.3, 0, 1), cx = lx + tw + 34 * k, cy = ly - size * 0.3; c.strokeStyle = col; c.lineWidth = 6 * k; c.lineCap = 'round'; c.beginPath();
+        c.moveTo(cx - 16 * k, cy); const q1 = clamp(q * 2, 0, 1), q2 = clamp(q * 2 - 1, 0, 1); c.lineTo(cx - 16 * k + 14 * k * q1, cy + 14 * k * q1); if (q2 > 0) c.lineTo(cx - 2 * k + 28 * k * q2, cy + 14 * k - 34 * k * q2); c.stroke();
+      }
+      if (ln.circle && after > (ln.circleDelay ?? 0.3)) {   // red hand-drawn ring around a word (wobbly, overshoots its start)
+        const q = E.out(clamp((after - (ln.circleDelay ?? 0.3)) / 0.5, 0, 1)), pre = ln.text.indexOf(ln.circle);
+        const ox = pre >= 0 ? c.measureText(ln.text.slice(0, pre)).width : tw + 20 * k, cw = c.measureText(ln.circle).width;
+        const cx = lx + ox + cw / 2, cy = ly - size * 0.32, rx = cw / 2 + 26 * k, ry = size * 0.62;
+        c.strokeStyle = ST.inkRed; c.lineWidth = 5.5 * k; c.lineCap = 'round'; c.beginPath();
+        for (let j = 0; j <= 60 * q; j++) { const a = -2.2 + j / 60 * Math.PI * 2.15, wob = 1 + 0.05 * Math.sin(j * 0.7); const px = cx + Math.cos(a) * rx * wob, py = cy + Math.sin(a) * ry * wob; j ? c.lineTo(px, py) : c.moveTo(px, py); }
+        c.stroke();
+      }
+      if (ln.strike && after > 0.2) { const q = clamp((after - 0.2) / 0.25, 0, 1), pre = ln.text.indexOf(ln.strike), ox = c.measureText(ln.text.slice(0, Math.max(0, pre))).width, sw = c.measureText(ln.strike).width;
+        c.strokeStyle = ST.inkRed; c.lineWidth = 5 * k; c.beginPath(); c.moveTo(lx + ox - 6, ly - size * 0.3); c.lineTo(lx + ox + (sw + 12) * q, ly - size * 0.34); c.stroke(); }
+    });
+    c.restore(); void st;
+  }
+  // white status pill with a coloured status dot + wide mono caps [M]: 649 x 64 px @1080p, 102 px from the left, 76 px up
+  function drawStatusPill(c, it, st) {
+    const k = it.scale || 1, size = 21 * k, txt = (it.text || '').toUpperCase();
+    font(c, ST.fMono, size, 600); track(c, size * 0.32); const tw = c.measureText(txt).width, h = 64 * k, w = tw + 92 * k;
+    const x0 = it.align === 'left' ? 0 : -w / 2;
+    c.save(); c.scale(lerp(0.85, 1, st.k), lerp(0.85, 1, st.k));
+    softShadow(c, () => rr(c, x0, -h / 2, w, h, h / 2), 'rgba(255,255,255,0.94)', [[0, 4, 14, 0.14]]);
+    const dc = ST[it.dot] || it.dot || ST.orange; c.fillStyle = rgba(dc, 0.25); c.beginPath(); c.arc(x0 + 36 * k, 0, 12 * k * (1 + 0.25 * Math.sin((st.t || 0) * 4)), 0, 7); c.fill();
+    c.fillStyle = dc; c.beginPath(); c.arc(x0 + 36 * k, 0, 7 * k, 0, 7); c.fill();
+    c.fillStyle = '#2B2632'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(txt, x0 + 60 * k, 1 * k); c.restore(); track(c, 0);
+  }
+
+  const DRAW = { statuspill: drawStatusPill, card: drawCard, mascot: drawMascot, person: drawPerson, note: drawNote, image: drawImage, pill: drawPill, text: drawText, phone: drawPhone, cup: drawCup };
+  const DRAW_T = { notebook: drawNotebook, math: drawMath, kicker: drawKicker, number: drawNumber, stamp: drawStamp, headline: drawHeadline, statement: drawStatement, quote: drawQuote, coins: drawCoins, barrier: drawBarrier, bars: drawBars, compare: drawCompare, arrow: drawArrow, progress: drawProgress, block: drawBlock };
 
   function drawItem(c, it, t) {
     if (it.at != null && t < it.at - 0.001 && it.type !== 'barrier' && it.type !== 'block') return;
@@ -629,6 +743,7 @@
     c.globalAlpha *= st.a; if (st.rot || it.rot) c.rotate((st.rot || 0) + (it.rot || 0) * Math.PI / 180);
     const s = st.s * (it.scale && it.type !== 'pill' ? it.scale : 1); if (s !== 1) c.scale(s, s);
     if (it.type === 'card' && it.tag) st.tagK = t - (it.tag.at ?? (it.at || 0) + 0.5);
+    st.t = t;
     if (DRAW[it.type]) DRAW[it.type](c, it, st, t); else if (DRAW_T[it.type]) DRAW_T[it.type](c, it, t, st);
     c.restore();
   }
@@ -647,13 +762,41 @@
   }
   function camSpeed(sc, t) { const a = camAt(sc, t - 1 / 60), b = camAt(sc, t + 1 / 60); return Math.hypot(b.x - a.x, b.y - a.y) * b.z * 30 + Math.abs(b.z - a.z) * 3000; }
 
+  let ZMAX = 1;   // deepest camera zoom of the scene being drawn (numbers size for it)
+  function zmaxOf(sc) { if (sc._zmax == null) { const zs = (sc.cam || []).map(k => k.z ?? 1); sc._zmax = Math.max(1, ...zs, 1) * (1 + 0.012 * (sc.e - sc.s)) * BASEZ; } return sc._zmax; }
+  const IS3D = it => it.type === 'character3d' || it.type === 'mascot3d' || it.type === 'glb3d';
   function drawScene(c, sc, t) {
-    const cam = camAt(sc, t);
+    const cam = camAt(sc, t); ZMAX = zmaxOf(sc);
     surface(c, sc, t, cam);
+    // true 3D characters / mascots / .glb: world position -> screen, rendered in one WebGL pass, then composited
+    const list3d = [];
+    for (const it of sc.items || []) {
+      if (!IS3D(it) || (it.at != null && t < it.at - 0.001)) continue;
+      const st = state(it, t); if (st.a <= 0.001) continue;
+      const sx = CX + ((it.x || 0) - cam.x) * cam.z, sy = CY + ((it.y || 0) - cam.y) * cam.z, px = (it.size || 460) * st.s * cam.z * (it.scale || 1);
+      list3d.push({ it, sx: sx + st.dx * cam.z, sy, px, alpha: st.a, lift: st.h * cam.z });
+    }
+    if (list3d.length && window.PD3D && PD3D_OK) c.drawImage(window.PD3D.items(sc._key, sc, list3d, t), 0, 0, W, H);
     c.save(); c.translate(CX, CY); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
-    for (const it of sc.items || []) if (it.space !== 'screen') drawItem(c, it, t);
+    for (const it of sc.items || []) if (it.space !== 'screen' && !it.anchor3d && !IS3D(it)) drawItem(c, it, t);
+    for (const it of sc.items || []) if (IS3D(it) && it.label) {   // pill tag under a 3D character
+      const st = state(it, t); if (st.a > 0.01) { c.save(); c.globalAlpha *= st.a; pillLabel(c, it.label, it.x || 0, (it.y || 0) + 26, it.labelColor, (it.size || 460) / 520, st.k); c.restore(); }
+    }
     c.restore();
+    if (sc._project) for (const it of sc.items || []) if (it.anchor3d) {   // 2D labels pinned to a point in the 3D diorama
+      const [sx, sy] = sc._project(it.anchor3d); drawItem(c, Object.assign({}, it, { x: sx + (it.dx || 0), y: sy + (it.dy || 0) }), t);
+    }
+    if ((sc.surface === 'split_vs') && sc.badge !== false) vsBadge(c, sc, t, cam);
     for (const it of sc.items || []) if (it.space === 'screen') drawScreenItem(c, it, t);
+  }
+  function vsBadge(c, sc, t, cam) {   // [M] white disc r ~ 97 px @1080p on the split, soft drop shadow, "VS" in navy; sits on the split in world space
+    const x = t - (sc.vsAt ?? sc.s + 0.25); if (x < 0) return;
+    const k = Math.min(W, H) / 1080, r = 97 * k * (sc.badgeScale || 1) * cam.z / BASEZ, s = spring(x, 0.4, 0.45);
+    const wx = sc.splitX ?? 540, wy = (sc.splitY ?? 960) * (sc.badgeY || 1);
+    c.save(); c.translate(CX + (wx - cam.x) * cam.z, CY + (wy - cam.y) * cam.z); c.scale(s, s);
+    softShadow(c, () => { c.beginPath(); c.arc(0, 0, r, 0, 7); }, ST.vsBadge, [[0, 8, 24, 0.28]]);
+    font(c, ST.fHero, r * 0.78, 900); track(c, -r * 0.03); c.fillStyle = ST.boardNavy; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sc.badgeText || 'VS', 0, r * 0.05); track(c, 0);
+    c.restore();
   }
   function anchorXY(it) {   // screen anchors adapt to 9:16 / 16:9
     const m = it.margin ?? (WIDE ? 70 : 64), a = it.anchor || 'c';
@@ -755,7 +898,12 @@
 
   window.PaisaStage = { draw };
   const FONTS = [`900 60px "${ST.fHero}"`, `800 60px "${ST.fHero}"`, `900 60px "${ST.fWide}"`, `800 60px "${ST.fWide}"`, `600 40px "${ST.fBody}"`, `700 40px "${ST.fBody}"`, `600 30px "${ST.fMono}"`, `italic 400 80px "${ST.fSerif}"`, `400 80px "${ST.fSerif}"`];
-  const fontsReady = () => document.fonts ? Promise.all(FONTS.map(f => document.fonts.load(f, 'Aa₹'))) : Promise.resolve();
+  FONTS.push(`700 60px "${ST.fHand}"`);
+  scenes.forEach((sc, i) => { sc._key = 's' + i; (sc.items || []).forEach((it, j) => { it._id = 's' + i + 'i' + j; }); });
+  const needs3d = scenes.some(sc => sc.surface === 'diorama3d' || (sc.items || []).some(IS3D));
+  const ready3d = () => !needs3d ? Promise.resolve() : (window.PD3D && window.PD3D.ready ? window.PD3D.ready : new Promise(r => window.addEventListener('pd3d-ready', r, { once: true })))
+    .then(() => { PD3D_OK = true; });
+  const fontsReady = () => Promise.all([document.fonts ? Promise.all(FONTS.map(f => document.fonts.load(f, 'Aa₹'))) : 1, ready3d()]);
   window.addEventListener('hf-seek', e => {
     const imgsReady = Promise.all(Object.values(imgs).map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })));
     if (e.detail && e.detail.waitUntil) e.detail.waitUntil(Promise.all([fontsReady(), imgsReady]).then(() => draw(e.detail.time)));

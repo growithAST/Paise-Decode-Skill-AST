@@ -4,19 +4,26 @@ Make Indian **money / business explainer videos**, "₹10 ki chai mein kitna bac
 or **your own voice-over**. Works in **Claude (Code tab / Claude Code), Google Antigravity, Gemini CLI, OpenAI Codex (ChatGPT's coding
 agent)** and any AI tool that can run commands. **No coding needed: paste one message, type `/paisa-decode-reels`.** **macOS and Windows.** 100 % free and local: no API keys, no credits.
 
-<p align="center"><img src="docs/preview.gif" width="300" alt="preview of the demo reel"></p>
+<p align="center"><img src="docs/preview_v3.gif" width="270" alt="v3 look: 3D diorama, 3D character, boards"> <img src="docs/preview.gif" width="270" alt="canvas look"></p>
 
 What you get:
-- an endless cream **dot-grid canvas** the camera **glides and whips** across (measured: a whip every ~1–2 s)
+- **true 3D isometric dioramas** (road, moving cars, land plots, a petrol pump that builds up, tilt-shift) and **glossy 3D
+  characters** (three.js, free, runs locally); `.glb` models load too
+- smooth **dot-free backdrops** (night bokeh with moon, lavender, tabletop) and a cream canvas the camera **glides and whips** across
+- a **ruled notebook** with handwriting, ticks and a red ring around the key number; **green-vs-red VS** boards; status pills
 - a top-right **money tracker** that ticks ("HAATH MEIN ₹10 → ₹2")
 - white **floating cards**, **2.5D mascots and props** that drop and bounce with shadows and **pill labels**
 - dark **statement boards** with one yellow keyword, colour boards with **giant count-up numbers**, maths cards, stamps
 - **sound effects synced** to every pop, whip, tick and hit, plus a light **music bed**, mixed under your voice
 - **9:16** (Shorts / Reels) or **16:9** (YouTube)
 
-Demo: [`docs/demo_30s_no_voice.mp4`](docs/demo_30s_no_voice.mp4) (30 s, sound effects + music only) ·
-storyboard: [`docs/storyboard_example.jpg`](docs/storyboard_example.jpg) · the plan behind it:
-[`examples/chai_tapri_30s/plan.json`](examples/chai_tapri_30s/plan.json)
+Examples: **v3 look (default)** [`examples/zameen_pump_v3/plan.json`](examples/zameen_pump_v3/plan.json) ·
+storyboard [`docs/storyboard_v3.jpg`](docs/storyboard_v3.jpg) — older canvas look
+[`examples/chai_tapri_30s/plan.json`](examples/chai_tapri_30s/plan.json) · demo
+[`docs/demo_30s_no_voice.mp4`](docs/demo_30s_no_voice.mp4) · storyboard [`docs/storyboard_example.jpg`](docs/storyboard_example.jpg)
+
+Every video gets the measured camera rhythm automatically: punches on every number / line that lands, whips between
+VS halves, notebook glides, 3D diorama pans (about 20–40 camera moves a minute, like the reference).
 
 > **New here?** Jump to [Install in 3 steps](#install-in-3-steps-no-coding-needed).
 >

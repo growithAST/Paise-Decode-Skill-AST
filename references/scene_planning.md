@@ -27,10 +27,55 @@ Example to copy: `examples/chai_tapri_30s/plan.json` (the 30 s proof demo). Ever
 - World units: 1080×1920 design pixels; the camera key `[t, x, y, zoom, ease?]` is the world point at frame centre.
   Canvas scenes share one board, so far-apart coordinates + camera keys = glides and whips.
 
+## v3 defaults (1.1M reference, bible §8)
+- **Automatic camera everywhere** (no `cam` keys needed): boards, night / pastel / peach scenes, tabletop and VS get a
+  0.3 s punch on every landing (number done counting, statement, stamp, status pill, character), alternating in (1.13x)
+  and back (1.04x); VS boards whip to the half that is speaking, then pull back to show both halves + the badge;
+  notebooks glide to the line being written (max 1.36x so text never leaves the frame). Canvas scenes use
+  `"autocam": true`; dioramas use `cam3d`. Hand-written `cam` keys always win; `"autocam": false` keeps a scene still.
+  Measured target: 21–44 camera moves / min, 10–14 whips / min, holds 0.6–1.2 s (bible §3.1); the scorer checks it.
+- Giant numbers size themselves for the deepest zoom of their scene, so punches never clip them.
+- **No background dots.** `canvas` is a smooth cream gradient; add `"dots": true` to a scene (or `"dots": true` at plan
+  level) only for the legacy dot-grid look.
+- Prefer the v3 families: `diorama3d`, `night_bokeh` / `pastel_bokeh` / `peach_bokeh` with `character3d`, `tabletop` +
+  `notebook`, `split_vs`, colour `board`s with giant `number`s joined by `whip` (`inDur` 0.15–0.2).
+
+### 3D diorama scene (`surface: "diorama3d"`)
+```json
+{"surface": "diorama3d", "dur": 7,
+ "cam3d": [[0, -2, -4, 48], [1.9, -1.5, -3, 46], [2.6, 1, 4, 36], [3.1, 2, 6, 28], [7, 2, 5.5, 23]],
+ "world": {"ground": {"w": 66, "d": 46}, "road": {"z": -6, "w": 5.2},
+  "grass": [{"x": -19, "z": 7, "w": 16, "d": 12}], "fields": [{"x": 20, "z": 7, "w": 12, "d": 10}],
+  "plots": [{"x": 2, "z": 6, "w": 14, "d": 10, "at": 0.6}],
+  "trees": [[-12, -12], [10, -12]],
+  "buildings": [{"kind": "pump", "x": 2, "z": 6.5, "at": 3.4, "dur": 1.5}, {"kind": "shop", "x": -15, "z": -15}],
+  "cars": [{"lane": 1, "color": "#3A7BD5", "speed": 7}, {"lane": -1, "kind": "truck", "speed": 4, "x0": -24}],
+  "signs": [{"x": -6, "z": 9, "line1": "PAPA KI ZAMEEN", "line2": "1 BIGHA", "at": 1.0}]},
+ "items": [{"type": "statuspill", "anchor3d": [2, 0.3, 12.2], "at": 1.5, "out": 3.2, "text": "KHAALI ZAMEEN"}]}
+```
+- World units ≈ metres: X along the road, Z across (bigger Z = nearer the camera), Y up. `cam3d` keys are
+  `[t, x, z, visible width]`, relative to the scene start; the iso angle (41° / 15°) and tilt-shift (`"tilt": 1`) are measured defaults.
+- `buildings.kind`: `pump`, `shop`, `pandal`, `house`; `at` / `dur` make them build up part by part (with a whoosh + thud).
+- `plots` glow orange and pop in at `at`; `signs` pop in; `cars` loop along their lane forever (deterministic).
+- `anchor3d: [x, y, z]` pins any 2D item (status pill, card, stamp) to a point in the 3D world.
+
+### 3D characters, mascots and models (any surface)
+`{"type": "character3d", "x": 540, "y": 1560, "size": 940, "mood": "worried", "acc": "glasses|cap", "shirt": "#1E908E"}`
+· `{"type": "mascot3d", "x": 540, "y": 1300, "size": 600, "color": "#D7353A", "acc": "horns|crown", "mood": "angry", "label": "BYAAJ"}`
+· `{"type": "glb3d", "src": "assets/img/model.glb", "x": 540, "y": 1400, "size": 700}`. `x, y` = the feet in world
+coordinates, `size` = height in px; enters with `pop` or `drop`, blinks, looks around, bobs, soft contact shadow, `label` pill under the feet.
+
+### 2D v3 items
+- `notebook`: `{"lines": [{"text": "Kharche ki list"}, {"text": "Salary · Bijli", "check": true, "at": 1.2}, {"text": "Zameen ka kiraya ₹0", "color": "red", "circle": "₹0", "at": 2.5}]}` (`strike` crosses a word out).
+- `statuspill`: `{"text": "EK SAWAAL SONE NAHI DETA", "dot": "#F26B21", "space": "screen", "anchor": "bl", "align": "left"}`.
+- `split_vs` surface: `"left"` / `"right"` colours (`vsGreen`, `vsRed`, `vsSlate`, or hex), `"vsAt"` (badge pop), `"badge": false` to hide it. In 9:16 the halves stack top / bottom.
+- Board `color`: `yellow`, `green`, `red`, `purple`, `blue`, `orange`, `indigo`, `black`. On yellow boards text is navy automatically.
+- `number` items shrink to fit and smear sideways while counting (`"smear": false` to switch off).
+
 ## Scene templates
 | Template | Surface | Moves | Items |
 |---|---|---|---|
-| **Infinite dot-grid glide** | `canvas` + `"autocam": true` | the camera whips (0.45 s, ease `cam`) to each new prop group as it lands; spread props ≥ 800 px apart so every 1–2 s there is a whip of half a frame or more [M]. Manual `cam` keys still work (a whip = > 1,400 px/s between two keys) | headline (screen tl), cards, props |
+| **Smooth canvas glide** (dot-free by default) | `canvas` + `"autocam": true` | the camera whips (0.45 s, ease `cam`) to each new prop group as it lands; spread props ≥ 800 px apart so every 1–2 s there is a whip of half a frame or more [M]. Manual `cam` keys still work (a whip = > 1,400 px/s between two keys) | headline (screen tl), cards, props |
 | **Pastel blob mascot comparison** | `pastel` (`blobs`, `seed`) | push 1 → 1.06 | 2–4 `mascot` with `enter: drop`, staggered 0.6 s, labels = cost names |
 | **Dark indigo statement** | `board` + `color: indigo` (or `surface: indigo`) | cut in, `impact`, slow push | `kicker` above, `statement` (`*word*` = yellow), `subs` mono line at the bottom |
 | **Colour board big number** | `board` + `color: red/yellow/green/blue/orange/black` | cut / zoom / wipe-like whip | `kicker`, `number` (count-up, `unit`), `stamp` |
@@ -42,7 +87,7 @@ Example to copy: `examples/chai_tapri_30s/plan.json` (the 30 s proof demo). Ever
 | **Quote card** | `peach` | words fade in, then `~struck~` word gets a line | `quote` with `who` chip |
 | **Outro CTA** | `board` indigo/black | cut | `statement` + `kicker` with the user's channel line (only if given) |
 
-Item list (engine `scripts/pd_engine.js`): `card, headline, statement, kicker, number, stamp, pill, text, mascot, person,
+Item list (engine `scripts/pd_engine.js` + 3D `scripts/three_diorama.mjs`): `character3d, mascot3d, glb3d, notebook, statuspill, card, headline, statement, kicker, number, stamp, pill, text, mascot, person,
 cup, coins, note, math, compare, bars, progress, arrow, barrier, block, phone, quote, image`.
 Common keys: `x, y, at, out, enter (pop|rise|drop|slide|fade), dur, scale, rot, seed, space ("screen" + anchor tl/tr/bl/br/c, dx, dy)`.
 

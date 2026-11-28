@@ -27,6 +27,17 @@ def strip(s):
 
 
 def cam_move(sc):
+    if sc.get('surface') == 'diorama3d':
+        k = sc.get('cam3d', [])
+        if len(k) < 2:
+            return '3D iso camera, slow creep-in'
+        mv = []
+        for p, q in zip(k, k[1:]):
+            if abs(q[1] - p[1]) + abs(q[2] - p[2]) > 3:
+                mv.append('3D pan')
+            if abs(q[3] - p[3]) > 2:
+                mv.append('3D zoom ' + ('in' if q[3] < p[3] else 'out'))
+        return '3D iso: ' + (', '.join(mv) or 'creep-in') + ', tilt-shift'
     k = sc.get('cam', [])
     if len(k) < 2:
         return 'slow push-in + float'

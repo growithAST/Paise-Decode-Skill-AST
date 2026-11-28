@@ -16,9 +16,13 @@ own channel line, or no channel line.
 
 ---
 
+> **v3 (2026-11-28): the default look follows the 1.1M-view reference** (§8): **no background dots**, smooth
+> gradient backdrops, true 3D iso dioramas and glossy 3D characters (three.js), ruled-notebook cards, VS split boards,
+> status pills. The dot grid below (Look A) is kept only as an opt-in legacy flag (`"dots": true`).
+
 ## 0. The style in 12 lines
 1. Two looks, one grammar. **Look A "canvas"** (ref 2: 98 % of frames): one endless warm-cream dot-grid board, the camera glides and whips across it, props and cards live on it. **Look B "boards"** (ref 1): hard cuts between full-bleed colour boards (red, sunflower, green, blue, orange, indigo, black) carrying one giant line or number, mixed with pastel mascot scenes, isometric 3D sets and paper notes. Most videos mix both.
-2. Canvas: `#F1EBE6` with `#DDD4CE` dots (r 3.3 px, every 90 px) and a soft peach glow `#F4DBCA` [M].
+2. Canvas: `#F1EBE6` with a soft peach glow `#F4DBCA` [M]. **v3 default: dot-free.** Legacy opt-in: `#DDD4CE` dots (r 3.3 px, every 90 px).
 3. Statement boards: indigo radial `#3A2B72 → #241C4A`, white Inter-Black-style caps, one keyword in sunflower `#FDC83F`, a smaller second line, a wide-tracked mono kicker line [M].
 4. A top-right money HUD card ("HAATH MEIN ₹1") follows the money through the story and ticks on every change [M/E].
 5. Headlines on the canvas: top-left, bold wide grotesque, words pop one by one, one or two words in a filled pink/orange pill [E].
@@ -135,6 +139,61 @@ House rule: never burn running captions unless the user asks.
 Our mix: bed 22 dB under the voice (−24 dBFS RMS with no voice), ducked 3 dB more under speech, low-passed to
 700 Hz and dropped 5 dB inside dark "impact" boards (the dark statement switch), SFX on every animated event.
 Master −14 LUFS with a voice / −16 LUFS without, ceiling −1 dBTP [D: platform targets; refs sit at −17].
+
+## 8. The 1.1M-view reference: the v3 look [M unless marked]
+Studied 2026-11-28 frame by frame (720p 60 fps, 737 s; it is the same video as "ref 1" above, so §1–§6 pacing,
+camera and sound numbers apply). Data: `references/data/ref_1.1m_scene_families.json`. Six scene families:
+
+### 8.1 Isometric 3D dioramas (land plot → building reveal)
+| Thing | Value |
+|---|---|
+| Camera | **orthographic**, elevation **41°**, yaw **15°** (solved from road edges at 10° and plot edges at ~112° in frame) |
+| Tilt-shift | sharpness by height band (top → bottom): 0.02 · 0.18 · 0.51 · 0.85 · 0.96 · 0.96 · 1.0 · 0.98 · 0.38 · 0.29 · 0.14 · 0.09 → sharp band ≈ **25–70 %** of the height, top and bottom blurred |
+| Palette | bg cream `#F9E6D2`, sand slab `#EFD2AB` / side `#E0B98E`, grass `#A7D084`, road `#4B424A`, yellow fields `#F1B029`, pink awnings `#E56085`, plot border glowing orange |
+| Content | road with moving cars and trucks, lollipop trees, shops with striped awnings, a wedding pandal, a highlighted plot with a signpost ("1 BIGHA"), then a petrol pump (canopy, pillars, fuel islands, office) builds up on the plot |
+| Labels | white status pills with a coloured dot, pinned to points in the 3D world |
+| Light [E] | warm sun from the upper left, soft long shadows to the lower right, smooth matte clay shading |
+
+### 8.2 3D characters on smooth dark / pastel backdrops
+| Thing | Value |
+|---|---|
+| Night backdrop | radial: top `#191731`, corners `#1A1833` → `#0C0A19` (bottom), no dots |
+| Bokeh | soft purple blobs `#31285D`, `#786DCC`, `#222251`, r ≈ 100 px @1080p; crescent moon top-right |
+| Warm dark variant | `#2C1C1D` → `#130C0E` with red/orange bokeh (252 s) |
+| Peach variant | `#FFF0DF` → `#FDE0C3` with yellow / pink bokeh (420 s) |
+| Character | glossy clay figure: teal shirt `#1E908E` / highlight `#48AEAC` with a specular spot, skin `#CB8F6A`, dark trousers `#433948`, big white eyes `#FBF9F6`, blinks and looks around |
+| Status pill | bottom-left: **649 × 64 px**, **102 px** from the left edge, **76 px** from the bottom (@1080p 16:9), white, coloured dot + wide mono caps |
+
+### 8.3 Ruled notebook card on a tabletop
+| Thing | Value |
+|---|---|
+| Tabletop | `#D7C5A9` (bottom `#D1BFA1`), smooth, no texture |
+| Card | **1236 × 929 px** @1080p 16:9 (64 % × 86 % of frame), centred, tilted **−0.8°**, paper `#FFFCF6`, soft shadow |
+| Ruling | blue-grey lines `#EDF0F4` every **90 px**, first at 96 px; pink margin `#F9D0D5` at **130 px** from the left |
+| Ink | handwriting (Kalam / Caveat-like): dark `#221D28`, red `#E23643`, blue `#253C99`; ticks ✓, a red hand-drawn ring around the key number (₹0), strike-throughs |
+
+### 8.4 VS split boards
+| Thing | Value |
+|---|---|
+| Halves | split exactly at **50 %**; green `#1C9E71` (corner `#1A9269`) vs red `#D12F35` (corner `#BF2A2F`), or slate `#373342` vs green |
+| Badge | white disc `#FFF9F4`, radius **97–102 px** @1080p, centred on the split at 52 % height, soft drop shadow, "VS" in navy; or an arrow → |
+| Content | mono kicker above, giant number / words, a small line under, a ✓ / ✗ icon |
+
+### 8.5 Colour boards and giant numbers
+| Board | edge | lit centre / top |
+|---|---|---|
+| yellow | `#F5B416`–`#FECA42` | `#FED048` · text navy `#221B2F` |
+| green | `#17825C` | `#1F986E` |
+| red | `#7E1118` | `#99171F` (top), glow `#B81D28` |
+| purple | `#392495` | `#4830B4` |
+| blue | `#234BA7` | `#366AD1` |
+| orange | `#D34F01` | `#E75D01` |
+Board-to-board joins: the outgoing board smears sideways (4–6 frames) while the next slides in from the right in
+**~9 frames (0.15 s)**; giant numbers count up with a horizontal smear on the digits (333 s: −₹0 → −₹934 → −₹3,827).
+
+### 8.6 Phone UI on lavender bokeh
+Backdrop lavender `#DFD5F4` → `#E4DDF6` with pastel blobs; phone frame `#1B1723`, screen `#F1EBFC`, **534 px** wide
+@1080p, top at ~78 px, running off the bottom; mono kicker ("UPI · PAYMENT"), big number, small grey line.
 
 ## 7. Known gaps (say them)
 - Only 2 references: ranges are the spread of two videos, not percentiles.

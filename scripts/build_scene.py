@@ -16,9 +16,9 @@ W916, W169 = (1080, 1920), (1920, 1080)
 ENTER_SFX = {
     'card': ('pop', -10), 'pill': ('pop_hi', -12), 'phone': ('swoosh', -12), 'compare': ('swoosh', -11),
     'note': ('paper', -10), 'image': ('pop', -10), 'quote': ('paper', -12), 'math': ('swoosh', -12),
-    'progress': ('swoosh', -14), 'cup': ('pop', -11), 'arrow': ('swish', -13), 'block': ('thud', -12), 'text': ('pop_hi', -14),
+    'progress': ('swoosh', -14), 'cup': ('pop', -11), 'statuspill': ('pop_hi', -12), 'notebook': ('paper', -8), 'glb3d': ('pop', -10), 'arrow': ('swish', -13), 'block': ('thud', -12), 'text': ('pop_hi', -14),
 }
-SETTLE = {'card': 0.6, 'pill': 0.6, 'mascot': 1.0, 'person': 0.9, 'coins': 1.4, 'number': 0.9, 'stamp': 0.4,
+SETTLE = {'statuspill': 0.5, 'notebook': 1.0, 'character3d': 0.9, 'mascot3d': 0.9, 'glb3d': 0.9, 'card': 0.6, 'pill': 0.6, 'mascot': 1.0, 'person': 0.9, 'coins': 1.4, 'number': 0.9, 'stamp': 0.4,
           'statement': 0.6, 'headline': 0.5, 'math': 0.8, 'compare': 1.2, 'bars': 1.2, 'quote': 0.8, 'phone': 0.5,
           'barrier': 0.6, 'arrow': 0.7, 'kicker': 0.8, 'image': 0.9, 'progress': 0.6, 'note': 0.6, 'block': 0.4, 'text': 0.4}
 
@@ -65,6 +65,47 @@ def autocam(sc, s0, e0, words, wide):
         keys.append(dict(t=round(t0, 3), x=last['x'], y=last['y'], z=z0 * 1.03))   # small push during the hold
         keys.append(dict(t=round(t1, 3), x=x, y=y, z=z0))
     keys.append(dict(t=e0, x=keys[-1]['x'], y=keys[-1]['y'], z=z0 * 1.04))
+    return keys
+
+
+PUNCH_TYPES = ('statuspill', 'number', 'statement', 'stamp', 'character3d', 'mascot3d', 'glb3d', 'mascot', 'person', 'card', 'math', 'compare', 'phone', 'image', 'cup')
+
+
+def punchcam(sc, items, s0, e0):
+    """[M v3, 1.1M reference: 21-44 camera moves/min, holds ~0.6-1.2 s] automatic camera for boards and
+    non-canvas scenes: a 0.3 s punch on every landing (number done counting, statement word, stamp, character),
+    VS boards whip to the half that is speaking then pull back, notebooks glide to the line being written.
+    Zoom stays <= 1.36 on text so nothing leaves the frame."""
+    surf = sc.get('surface', 'canvas'); lands = []
+    for it in items:
+        ty, at = it['type'], it['at']
+        if ty in PUNCH_TYPES and (it.get('space') != 'screen' or ty == 'statuspill'):
+            t = at + ((it.get('wordTimes') or [0])[0]) + (it.get('count', 0.7) if ty == 'number' else 0.0)
+            lands.append((t, it, None))
+        if ty == 'notebook':
+            for j, ln in enumerate(it.get('lines', [])):
+                if j:
+                    lands.append((at + ln.get('at', j * 0.9), it, j))
+    lands.sort(key=lambda x: x[0]); kept = []
+    for l in lands:
+        if s0 + 0.3 < l[0] < e0 - 0.4 and (not kept or l[0] - kept[-1][0] >= 0.9):
+            kept.append(l)
+    keys = [dict(t=s0, x=540, y=960, z=1.0)]
+    for i, (t, it, line) in enumerate(kept):
+        last = keys[-1]
+        if line is not None:   # notebook: centre the written block, deeper on the last line
+            h = it.get('h', 1300); top = it.get('y', 960) - h / 2; row = line + 0.6
+            tx, ty, tz = it.get('x', 540), top + 96 + row * 90 - 60, min(1.36, 1.24 + 0.06 * line)
+        elif surf == 'split_vs':   # whip to the half whose content lands
+            tx, ty, tz = 540, it.get('y', 960) - 40, 1.30 if abs(it.get('y', 960) - last['y']) > 200 else min(1.42, last['z'] + 0.1)
+        else:                      # punch in / settle back, alternating
+            tx, ty, tz = 540, 960 - (20 if i % 2 == 0 else 0), (1.13 if i % 2 == 0 else 1.04)
+        keys.append(dict(t=round(max(last['t'], t - 0.06), 3), x=last['x'], y=last['y'], z=last['z']))
+        keys.append(dict(t=round(t + 0.3, 3), x=tx, y=ty, z=tz))
+    if surf == 'split_vs' and e0 - 1.2 > keys[-1]['t']:   # end on both halves + the badge
+        keys.append(dict(t=round(e0 - 1.2, 3), x=keys[-1]['x'], y=keys[-1]['y'], z=keys[-1]['z']))
+        keys.append(dict(t=round(e0 - 0.8, 3), x=540, y=960, z=1.0))
+    keys.append(dict(t=e0, x=keys[-1]['x'], y=keys[-1]['y'], z=keys[-1]['z'] * 1.02))
     return keys
 
 
@@ -191,7 +232,19 @@ def main():
             # ---- SFX derived from the animation ----
             if ty in ENTER_SFX and I.get('sfx', True) and I.get('enter') != 'drop':
                 ev(at, *ENTER_SFX[ty])
-            if ty in ('mascot', 'person') or (ty in ('cup', 'image') and I.get('enter') == 'drop'):
+            if ty == 'notebook':
+                for j, ln in enumerate(I.get('lines', [])):
+                    lt = at + ln.get('at', j * 0.9); rd = max(0.35, len(ln.get('text', '')) * 0.035)
+                    ev(lt, 'scribble', -12)
+                    if ln.get('check'):
+                        ev(lt + rd, 'check', -13)
+                    if ln.get('circle'):
+                        ev(lt + rd + ln.get('circleDelay', 0.3), 'marker', -9)
+                    if ln.get('strike'):
+                        ev(lt + rd + 0.2, 'marker', -12)
+                    st_t = max(st_t, lt + rd + 1.0)
+                settle = max(settle, st_t); I['_settle'] = round(st_t, 3)
+            if ty in ('mascot', 'person', 'character3d', 'mascot3d') or (ty in ('cup', 'image') and I.get('enter') == 'drop'):
                 en = I.get('enter', 'pop')
                 if en == 'drop':
                     d = I.get('dur', 0.5); ev(at, 'fall', -16); ev(at + d * 0.55, 'thud', -9); ev(at + d * 0.55, 'boing', -13)
@@ -243,19 +296,53 @@ def main():
                 ev(I['tag'].get('at', at - s0 + 0.5) + s0 if 'at' in I['tag'] else at + 0.5, 'stamp', -12)
             if 'tag' in I and isinstance(I['tag'], dict) and 'at' in I['tag']:
                 I['tag'] = dict(I['tag'], at=round(s0 + I['tag']['at'], 3))
+        if sc.get('surface') == 'diorama3d':
+            w = sc.get('world', {})
+            for p in w.get('plots', []):
+                if p.get('at') is not None:
+                    ev(s0 + p['at'], 'swell', -16); settle = max(settle, s0 + p['at'] + 0.6)
+            for b in w.get('buildings', []):
+                if b.get('at') is not None:
+                    ev(s0 + b['at'], 'whoosh_up', -12); ev(s0 + b['at'] + b.get('dur', 1.2), 'thud', -9); settle = max(settle, s0 + b['at'] + b.get('dur', 1.2) + 0.4)
+            for g in w.get('signs', []):
+                if g.get('at') is not None:
+                    ev(s0 + g['at'], 'clack', -10)
+            k = sc.get('cam3d', [])
+            for p, q in zip(k, k[1:]):
+                if abs(q[1] - p[1]) + abs(q[2] - p[2]) > 6:
+                    ev(s0 + p[0], 'glide', -15)
+        if sc.get('surface') == 'split_vs' and sc.get('badge', True) is not False:
+            vt = sc.get('vsAt', 0.25); S['vsAt'] = round(s0 + vt, 3); ev(s0 + vt, 'stamp', -8)
+        # automatic camera for every non-canvas 2D scene without hand-written keys (v3 default; "autocam": false to keep it still)
+        if not sc.get('cam') and sc.get('autocam', True) is not False and sc.get('surface', 'canvas') not in ('canvas', 'cream_smooth', 'diorama3d'):
+            S['cam'] = cam = punchcam(sc, items, s0, e0)
+            for p, q in zip(cam, cam[1:]):
+                if math.hypot(q['x'] - p['x'], q['y'] - p['y']) > 250:
+                    ev(p['t'], 'whoosh', -12)
+                elif abs(q['z'] - p['z']) > 0.05:
+                    ev(p['t'], 'swish', -20)
         S['items'] = items
         S['sb'] = round(min(e0 - 0.08, max(s0 + 0.5, settle)), 3)    # storyboard frame: after the last entrance settles
         # one storyboard panel per camera stop: split the scene where the camera travels (glide / whip)
         cuts = [(p['t'], q['t']) for p, q in zip(cam, cam[1:]) if math.hypot(q['x'] - p['x'], q['y'] - p['y']) > 250]
+        if sc.get('surface') == 'diorama3d':   # 3D camera moves split the diorama into panels too
+            k3 = sc.get('cam3d', [])
+            cuts = [(s0 + p[0], s0 + q[0]) for p, q in zip(k3, k3[1:]) if abs(q[1] - p[1]) + abs(q[2] - p[2]) > 4 or abs(q[3] - p[3]) > 6]
+            for b in sc.get('world', {}).get('buildings', []):   # a building growing gets its own panel
+                if b.get('at') is not None:
+                    cuts.append((s0 + b['at'] - 0.05, s0 + b['at'])); 
+            cuts.sort()
         wins, w0 = [], s0
         for m0, m1 in cuts:
             wins.append((w0, m0)); w0 = m1
         wins.append((w0, e0))
+        wins = [w for w in wins if w[1] - w[0] >= 0.3] or [(s0, e0)]
         sbs = []
         for a0, a1 in wins:
             inwin = [it['_settle'] for it in items if a0 - 0.05 <= it['at'] < a1 and it.get('space') != 'screen'] + \
                     [it['_settle'] for it in items if a0 - 0.05 <= it['at'] < a1 and it.get('space') == 'screen']
-            sbs.append(round(min(a1 - 0.08, max(a0 + 0.4, max(inwin) if inwin else a0 + 0.6)), 3))
+            sbs.append(round(max(s0 + 0.05, min(a1 - 0.08, max(a0 + 0.4, max(inwin) if inwin else a0 + 0.6))), 3))
+        sbs = sorted({x for x in sbs})
         S['sbs'] = sbs
         for sb in sc.get('subs', []):
             subs.append(dict(s=round(absT(sb), 3), e=round(s0 + sb['to'] if 'to' in sb else e0 - 0.1, 3), text=sb['text'],

@@ -82,7 +82,8 @@ def scene_camera(scene_path):
     xs, ys, zs, ids = map(np.array, (xs, ys, zs, ids))
     k = 1920 / W * fps
     sp = np.hypot(np.diff(xs) * zs[1:], np.diff(ys) * zs[1:]) * k; sp[np.diff(ids) != 0] = 0
-    moving = sp > 80
+    zr = np.abs(np.diff(np.log(zs))) * 100 * fps; zr[np.diff(ids) != 0] = 0   # zoom %/s: punches count as moves [M: refs count zoom moves]
+    moving = (sp > 80) | (zr > 2.5)
     moves = []; i = 0
     while i < len(moving):
         if moving[i]:
@@ -94,6 +95,13 @@ def scene_camera(scene_path):
             i = j
         else:
             i += 1
+    for sc in S['scenes']:   # 3D diorama camera moves (cam3d keys: [t, x, z, visible width]) count too
+        k3 = sc.get('cam3d') if sc.get('surface') == 'diorama3d' else None
+        for p, q in zip(k3 or [], (k3 or [])[1:]):
+            pan, dw = abs(q[1] - p[1]) + abs(q[2] - p[2]), abs(q[3] - p[3])
+            if pan > 3 or dw > 4:
+                dur3 = max(1e-3, q[0] - p[0]); frac = (pan / max(p[3], 1)) + dw / max(p[3], 1)   # share of the frame moved
+                moves.append(dict(t=sc['s'] + p[0], dur=dur3, peak=frac * 1920 / dur3 * 2, dist=frac * 1920))
     for sc in S['scenes'][1:]:   # scene whips are camera whips too (the old frame flies out)
         if sc.get('in') == 'whip':
             moves.append(dict(t=sc['s'], dur=sc.get('inDur', 0.4), peak=9999.0, dist=1920.0))
@@ -103,7 +111,8 @@ def scene_camera(scene_path):
     return dict(moves_per_min=len(moves) / dur * 60, whips_per_min=len(whips) / dur * 60,
                 pan_dur_s=dict(p50=float(np.median([m['dur'] for m in moves])) if moves else None),
                 hold_s=dict(p50=float(np.median(holds)) if holds else None),
-                dist_px_p50=float(np.median([m['dist'] for m in moves if m['dist'] < 1900])) if moves else None, source='scene.json (exact)')
+                dist_px_p50=float(np.median([m['dist'] for m in moves if 60 < m['dist'] < 1900])) if [m for m in moves if 60 < m['dist'] < 1900] else 0.0,   # pans/whips only, like the reference
+                source='scene.json (exact, 2D + 3D cameras)')
 
 
 def grade(name, v, rng, unit=''):
@@ -122,10 +131,10 @@ def frame_checks(frames):
         out.append(r)
         if k in ('cream',) and dist[k] < 8:
             g = dot_gap(f)
-            if g < 40:   # dots smeared into streaks: the frame is mid-whip, nothing to measure
-                out.append(dict(check=f'{name}: dot-grid pitch', value='skipped (motion blur)', status='PASS'))
-            else:
-                out.append(grade(f'{name}: dot-grid pitch', g, REF['dot_gap_px_1080p']['pass'], 'px@1080'))
+            if g < 40:   # no dot grid (the default, dot-free backdrop) or dots smeared mid-whip: never a fault
+                out.append(dict(check=f'{name}: backdrop', value='dot-free', status='PASS'))
+            else:        # legacy "dots": true scenes: the pitch must still match
+                out.append(grade(f'{name}: dot-grid pitch (legacy dots)', g, REF['dot_gap_px_1080p']['pass'], 'px@1080'))
     return out
 
 

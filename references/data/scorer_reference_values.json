@@ -96,7 +96,28 @@
   "pastel_edge": "#DFD5F5",
   "peach": "#FDEBD6",
   "statement_yellow": "#FDC83F",
-  "src": "M"
+  "src": "M",
+  "tabletop": "#D7C5A9",
+  "night_top": "#1A1833",
+  "night_edge": "#0C0A19",
+  "lavender": "#DFD5F4",
+  "peach_bokeh": "#FFEFDB",
+  "vs_green": "#1C9E71",
+  "vs_red": "#D12F35",
+  "vs_slate": "#373342",
+  "red_board_edge_1m": "#7E1118",
+  "yellow_board_edge_1m": "#F5B416",
+  "green_board_edge_1m": "#17825C",
+  "purple_board_edge": "#392495",
+  "blue_board_edge": "#234BA7",
+  "orange_board_edge": "#D34F01",
+  "diorama_bg": "#F9E6D2",
+  "diorama_sand": "#EFD2AB",
+  "diorama_grass": "#A7D084",
+  "diorama_slab_side": "#E0B98E",
+  "diorama_sand_light": "#E9D0AE",
+  "purple_board_top": "#4830B4",
+  "notebook_paper": "#FFFCF6"
  },
  "dot_gap_px_1080p": {
   "ref": 90.5,
@@ -104,7 +125,8 @@
    72,
    115
   ],
-  "src": "M 181 px at 4K; pass widened for camera zoom 0.8-1.25"
+  "src": "M 181 px at 4K; pass widened for camera zoom 0.8-1.25",
+  "note": "legacy dot grid only: dot-free frames (the default since the 1.1M study) always pass"
  },
  "camera_moves_per_min": {
   "ref": [

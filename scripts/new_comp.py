@@ -28,6 +28,9 @@ def main():
     hf = comp / '.hyperframes'; hf.mkdir(exist_ok=True)
     (hf / 'credit-limit.json').write_text('{"credits": 0}\n')
     shutil.copy(SK / 'scripts' / 'pd_engine.js', comp / 'assets' / 'pd_engine.js')
+    # true 3D layer: three.js (MIT, bundled) + our diorama/character module, served as plain .js for any server
+    shutil.copytree(SK / 'templates' / 'starter' / 'assets' / 'three', comp / 'assets' / 'three', dirs_exist_ok=True)
+    shutil.copy(SK / 'scripts' / 'three_diorama.mjs', comp / 'assets' / 'pd3d.js')
     S = json.loads((Path(a.scene) if a.scene else comp / 'scene.json').read_text(encoding='utf-8'))
     dur = round(float(S['duration']), 3); W, H = int(S['width']), int(S['height'])
     (comp / 'assets' / 'scene.js').write_text('window.SCENE = ' + json.dumps(S, ensure_ascii=False) + ';\n', encoding='utf-8')
@@ -37,6 +40,10 @@ def main():
     if (comp / 'assets' / 'audio' / 'mix.wav').exists():
         tag = f'<audio id="mix" class="clip" src="assets/audio/mix.wav" data-start="0" data-duration="{dur}" data-track-index="2"></audio>'
     html = html.replace('<!--AUDIO-->', tag)
+    uses3d = any(sc.get('surface') == 'diorama3d' or any(it.get('type') in ('character3d', 'mascot3d', 'glb3d') for it in sc.get('items', [])) for sc in S.get('scenes', []))
+    if not uses3d:   # no 3D in this video: leave the WebGL module out (faster renders)
+        import re
+        html = re.sub(r'<!--3D-->.*?<!--/3D-->', '', html, flags=re.S)
     (comp / 'index.html').write_text(html, encoding='utf-8')
     for bad in list(comp.glob('render.js')) + list(comp.glob('*.mjs')):
         bad.unlink()

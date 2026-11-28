@@ -10,7 +10,7 @@
 > 3. **Shape**: `9:16` (Shorts / Reels), `16:9` (YouTube long form), or `both`. *(default: 9:16)*
 > 4. **Length**: `30` / `45` / `60` / `90` / `other`. *(default: 60 s; note: this style's two references are full long-form videos of ~12 min, not 48–174 s cuts; for `other` or a long voice-over I plan the whole length.)*
 > 5. **Channel name** for the ending line, e.g. "Subscribe to …". *(default: no channel line)*
-> 6. **Custom prop images** (optional): paths to ChatGPT / Gemini images you already made, **or** ask me for exact ChatGPT / Gemini prompts for props that need a real image (a petrol pump, a shop, a car, a building, a character).
+> 6. **Custom props** (optional): your own images (ChatGPT / Gemini) or 3D models (`.glb`), **or** ask me for exact ChatGPT / Gemini prompts. Roads, plots, shops, a petrol pump, cars and 3D characters are already built in.
 >
 > You always record the voice yourself; I never make a voice. If it isn't ready yet, I'll build the animation with sound effects and a music bed first, and re-time it when your recording arrives.
 >
