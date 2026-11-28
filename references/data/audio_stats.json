@@ -1,0 +1,16 @@
+{
+ "v1": {
+  "voice_db_p80": -14.0,
+  "floor_db_p8": -25.9,
+  "voice_minus_pause_db": 25.6,
+  "pause_share": 0.025,
+  "hf_onsets_per_min": 33.8
+ },
+ "v2": {
+  "voice_db_p80": -14.4,
+  "floor_db_p8": -27.6,
+  "voice_minus_pause_db": 21.2,
+  "pause_share": 0.026,
+  "hf_onsets_per_min": 34.6
+ }
+}

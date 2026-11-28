@@ -1,0 +1,135 @@
+{
+ "v1_10.5": {
+  "centre": "#EE5A5E",
+  "edge_mid": "#D12E34",
+  "corner": "#CA272D",
+  "top": "#DC3A3F",
+  "bottom": "#D12E34"
+ },
+ "v1_120": {
+  "centre": "#E8E1DA",
+  "edge_mid": "#1B9A6D",
+  "corner": "#199168",
+  "top": "#6C5B4A",
+  "bottom": "#5F5141"
+ },
+ "v1_270": {
+  "centre": "#E3E0E0",
+  "edge_mid": "#AFD58A",
+  "corner": "#A3CE67",
+  "top": "#DDD9AB",
+  "bottom": "#DCB384"
+ },
+ "v1_340": {
+  "centre": "#F2ECFD",
+  "edge_mid": "#E0D8F5",
+  "corner": "#DFD5F5",
+  "top": "#E5DEF6",
+  "bottom": "#EBE6F8"
+ },
+ "v1_345": {
+  "centre": "#CDB8AC",
+  "edge_mid": "#121024",
+  "corner": "#191831",
+  "top": "#191832",
+  "bottom": "#5E5A5C"
+ },
+ "v1_40": {
+  "centre": "#F28789",
+  "edge_mid": "#D02E36",
+  "corner": "#CA2A32",
+  "top": "#DB383D",
+  "bottom": "#CE2D35"
+ },
+ "v1_431.5": {
+  "centre": "#D3A64C",
+  "edge_mid": "#27204F",
+  "corner": "#29204A",
+  "top": "#342A63",
+  "bottom": "#2B214F"
+ },
+ "v1_60": {
+  "centre": "#594931",
+  "edge_mid": "#F7BA20",
+  "corner": "#F5B61A",
+  "top": "#F9C534",
+  "bottom": "#F6B91F"
+ },
+ "v2_175": {
+  "centre": "#F4DBCA",
+  "edge_mid": "#F1EBE6",
+  "corner": "#F1EBE6",
+  "top": "#F2E8DF",
+  "bottom": "#F1E7E1"
+ },
+ "v2_20": {
+  "centre": "#F6F1F0",
+  "edge_mid": "#F1EBE6",
+  "corner": "#F1EBE6",
+  "top": "#F3E5DC",
+  "bottom": "#F3EAE4"
+ },
+ "v2_236": {
+  "centre": "#1F1A18",
+  "edge_mid": "#27201D",
+  "corner": "#2B2422",
+  "top": "#221C1A",
+  "bottom": "#F3E9E2"
+ },
+ "v2_290": {
+  "centre": "#F2DDCB",
+  "edge_mid": "#F1EBE6",
+  "corner": "#F1EBE6",
+  "top": "#F3E8E2",
+  "bottom": "#B1AEB8"
+ },
+ "v2_318": {
+  "centre": "#F4DBCA",
+  "edge_mid": "#F1E8E4",
+  "corner": "#F1EBE6",
+  "top": "#F3E6DC",
+  "bottom": "#F4E9E3"
+ },
+ "v2_760": {
+  "centre": "#91867F",
+  "edge_mid": "#F1EBE5",
+  "corner": "#F1EBE6",
+  "top": "#FC760D",
+  "bottom": "#E6E4E3"
+ },
+ "statement_yellow": "#FDC83F",
+ "statement_text_bands_4k": [
+  [
+   815,
+   1096
+  ],
+  [
+   1211,
+   1344
+  ],
+  [
+   1905,
+   1964
+  ]
+ ],
+ "statement_band_x": [
+  [
+   393,
+   3473
+  ],
+  [
+   692,
+   3155
+  ],
+  [
+   1013,
+   2801
+  ]
+ ],
+ "subtitle_colour": "#D5D1DD",
+ "subtitle_glyph_pitch_px_4k": 75.0,
+ "subtitle_glyph_w_px_4k": 36.5,
+ "hud_box_4k": null,
+ "mascot_red_median": "#D7353A",
+ "pill_boxes_4k": []
+}

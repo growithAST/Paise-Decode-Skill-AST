@@ -1,0 +1,153 @@
+{
+ "_note": "Ranges for score_render.py. [M] = measured from the two references (16:9, 4K60, 737 s and 767 s); shorts targets marked [D] are our defaults derived from them.",
+ "change_gap_median_s": {
+  "ref": [
+   1.7,
+   2.4
+  ],
+  "pass": [
+   1.2,
+   2.6
+  ],
+  "src": "M"
+ },
+ "change_gap_max_s": {
+  "ref": [
+   14.7,
+   16.1
+  ],
+  "pass": [
+   0,
+   6.0
+  ],
+  "src": "D: shorts never sit > 6 s"
+ },
+ "cuts_per_min": {
+  "ref": [
+   2.7,
+   14.8
+  ],
+  "pass": [
+   2.0,
+   20.0
+  ],
+  "src": "M"
+ },
+ "camera_still_share": {
+  "ref": [
+   0.29,
+   0.48
+  ],
+  "pass": [
+   0,
+   0.45
+  ],
+  "src": "M"
+ },
+ "zoom_p50_pct_s": {
+  "ref": [
+   0.65,
+   1.65
+  ],
+  "pass": [
+   0.4,
+   3.0
+  ],
+  "src": "M median zoom-in speed"
+ },
+ "lufs_integrated": {
+  "ref": [
+   -17.0,
+   -17.0
+  ],
+  "pass": [
+   -17.5,
+   -13.0
+  ],
+  "src": "M refs -17; we master -14 (voice) / -16 (no voice)"
+ },
+ "true_peak_dbfs": {
+  "pass": [
+   -9,
+   -0.9
+  ],
+  "src": "D"
+ },
+ "sfx_onsets_per_min": {
+  "ref": [
+   33.8,
+   34.6
+  ],
+  "pass": [
+   20,
+   70
+  ],
+  "src": "M (2-8 kHz onsets)"
+ },
+ "palette": {
+  "cream": "#F1EBE6",
+  "dot": "#DDD4CE",
+  "glow": "#F4DBCA",
+  "indigo_edge": "#27204F",
+  "indigo_top": "#342A63",
+  "red_board_edge": "#CC2A30",
+  "yellow_board_edge": "#F5B61A",
+  "green_board_edge": "#1A956A",
+  "pastel_edge": "#DFD5F5",
+  "peach": "#FDEBD6",
+  "statement_yellow": "#FDC83F",
+  "src": "M"
+ },
+ "dot_gap_px_1080p": {
+  "ref": 90.5,
+  "pass": [
+   72,
+   115
+  ],
+  "src": "M 181 px at 4K; pass widened for camera zoom 0.8-1.25"
+ },
+ "camera_moves_per_min": {
+  "ref": [
+   21.1,
+   44.2
+  ],
+  "pass": [
+   12,
+   50
+  ],
+  "src": "M 60 fps"
+ },
+ "camera_whips_per_min": {
+  "ref": [
+   9.7,
+   14.2
+  ],
+  "pass": [
+   6,
+   30
+  ],
+  "src": "M 60 fps"
+ },
+ "camera_move_dur_p50_s": {
+  "ref": [
+   0.43,
+   0.45
+  ],
+  "pass": [
+   0.3,
+   0.65
+  ],
+  "src": "M 60 fps"
+ },
+ "camera_hold_p50_s": {
+  "ref": [
+   0.57,
+   1.2
+  ],
+  "pass": [
+   0.3,
+   2.0
+  ],
+  "src": "M 60 fps"
+ }
+}

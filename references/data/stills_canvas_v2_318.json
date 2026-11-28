@@ -1,0 +1,55 @@
+{
+ "frame": [
+  3840,
+  2160
+ ],
+ "cream_bg": "#F1EBE6",
+ "dot_gap_px_4k": 181,
+ "dot_radius_px_4k": 6.53,
+ "dot_colour": "#DDD4CE",
+ "glow_centre_frac": [
+  0.454,
+  0.394
+ ],
+ "glow_colour": "#F4D9C7",
+ "edge_colour": "#F0EAE5",
+ "glow_half_radius_frac_of_W": 0.177,
+ "card_px_4k": [
+  756,
+  300
+ ],
+ "card_radius_px_4k": 62,
+ "card_radius_frac_h": 0.207,
+ "card_shadow_drop_luma": {
+  "4": 61.68,
+  "10": 56.83,
+  "20": 50.37,
+  "40": 37.17,
+  "60": 25.92,
+  "90": 13.48,
+  "130": 5.3,
+  "180": 2.76
+ },
+ "card_shadow_side_drop": {
+  "2": 10.43,
+  "10": 7.82,
+  "30": 5.72,
+  "60": 2.62
+ },
+ "card_text_bands_4k": [
+  [
+   80,
+   135
+  ]
+ ],
+ "card_title_colour": "#141414",
+ "card_sub_colour": "#6C6663",
+ "headline_ink_rows_4k": [
+  180,
+  257
+ ],
+ "headline_colour": "#141414",
+ "barrier_red": "#FE3A59",
+ "card_radius_px_4k_v": 56,
+ "glow_peak_excess_RminusB": 34.2
+}
