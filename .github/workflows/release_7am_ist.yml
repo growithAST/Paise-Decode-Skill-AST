@@ -1,0 +1,122 @@
+name: Scheduled 7AM IST Release (Public Repo + Discord Announcement)
+
+on:
+  schedule:
+    # 01:30 UTC on Nov 29 = 07:00 AM IST on Nov 29
+    - cron: '30 1 29 11 *'
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make Repo Public & Post to Discord #all-skill
+        env:
+          GH_ADMIN_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, time, urllib.request
+
+          gh_tok = os.environ["GH_ADMIN_TOKEN"].strip()
+          disc_tok = os.environ["DISCORD_TOKEN"].strip()
+          if disc_tok.lower().startswith("bot "):
+              disc_tok = disc_tok[4:].strip()
+
+          # 1. Flip GitHub repository to Public
+          gh_req = urllib.request.Request(
+              "https://api.github.com/repos/growithAST/Paise-Decode-Skill-AST",
+              data=json.dumps({"private": False}).encode("utf-8"),
+              headers={
+                  "Authorization": f"Bearer {gh_tok}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+                  "User-Agent": "GrowWithAST-AutoRelease",
+              },
+              method="PATCH",
+          )
+          with urllib.request.urlopen(gh_req, timeout=20) as r:
+              res = json.loads(r.read().decode())
+              print("GitHub repo private status:", res.get("private"))
+
+          # 2. Wait 12 seconds so if the local Mac launchd job fired at 07:00:00, we detect its message and don't double-post
+          time.sleep(12)
+
+          ch_id = "1575034378067640330"
+          gen_id = "1574302082129854521"
+          disc_headers = {
+              "Authorization": f"Bot {disc_tok}",
+              "Content-Type": "application/json",
+              "User-Agent": "DiscordBot (https://youtube.com/@grow_with_ast, 1.0)",
+          }
+
+          # Check last 5 messages in #all-skill to prevent duplicates
+          chk_req = urllib.request.Request(f"https://discord.com/api/v10/channels/{ch_id}/messages?limit=5", headers=disc_headers)
+          with urllib.request.urlopen(chk_req, timeout=20) as r:
+              msgs = json.loads(r.read().decode())
+              for m in msgs:
+                  if "Paise-Decode-Skill-AST" in (m.get("content") or ""):
+                      print("Already posted in #all-skill by Mac launchd job! Skipping duplicate.")
+                      raise SystemExit(0)
+
+          msg1 = (
+              "📢 **Paisa Decode Style 3D + 2D Business Explainer Skill (`Paise-Decode-Skill-AST`) ab GitHub pe upload ho gayi hai!** 🎉💰\n\n"
+              "🔗 **GitHub Link:** https://github.com/growithAST/Paise-Decode-Skill-AST\n\n"
+              "**How to download `Paise-Decode-Skill-AST`:**\n"
+              "1. Go on link: https://github.com/growithAST/Paise-Decode-Skill-AST\n"
+              "2. Click on green **Code** button\n"
+              "3. Click on **Download ZIP** aur apne computer mein ek naye folder (e.g. `Documents/PaiseDecode`) mein unzip kar lo!\n\n"
+              f"Neeche poore step-by-step instructions diye hain (Gemini Desktop Hydrogen, Claude Code, Antigravity & Codex ke liye) 👇 Koi doubt ho to <#{gen_id}> mein poochho 🙏"
+          )
+
+          msg2 = (
+              "🚀 **HOW TO USE PAISA DECODE 3D VIDEO SKILL (Step-by-Step):**\n\n"
+              "💻 **METHOD 1: Free Gemini Desktop (Hydrogen Model) — Video Method (Mac & Windows)**\n\n"
+              "**Step 1: Skill ZIP & Voiceover Ek Folder Mein Rakho**\n"
+              "• GitHub se `Paise-Decode-Skill-AST-main.zip` download karke ek folder (jaise `Documents/PaiseDecode`) mein unzip kar lo.\n"
+              "• Apni recorded voiceover file (`.mp3` / `.m4a`) bhi usi folder mein rakh lo *(ya bina voiceover ke sirf topic se bhi bana sakte ho — 70+ SFX & music bed apne aap lag jayega!)*.\n\n"
+              "**Step 2: Gemini Desktop App Mein Folder Connect Karo**\n"
+              "• **Gemini Desktop App** open karo → Niche model mein **Hydrogen** aur **Task** select karo.\n"
+              "• `+` / **Folders** pe click karke apna `PaiseDecode` folder add karo (taaki Gemini ko files ka access mil jaye).\n"
+              "• Folder ke andar se `SKILL.md` (ya `INSTALL_FOR_AI.md`) ka path paste karo aur likho:\n"
+              "  `Use this skill and start`\n\n"
+              "**Step 3: 6 Simple Questions ka Jawab Do**\n"
+              "• Gemini aapse 6 questions poochega:\n"
+              "  1️⃣ **Story:** Topic, Script, ya aapki Voiceover file ka path\n"
+              "  2️⃣ **Language:** `Hindi` / `Hinglish` / `English`\n"
+              "  3️⃣ **Shape:** `9:16` (Shorts/Reels), `16:9` (YouTube Long-Form), ya `both`\n"
+              "  4️⃣ **Length:** `30s / 45s / 60s / 90s`\n"
+              "  5️⃣ **Channel Name:** Ending CTA ke liye (optional)\n"
+              "  6️⃣ **Custom Props:** Built-in 3D highway, 3D cars, land plot, 3D petrol pump & 3D characters pehle se hain (extra prop chahiye to ChatGPT/Gemini image prompts bhi mil jayenge!)\n"
+              "• Agar Gemini bole `Python packages` ya `ffmpeg` install karna hai → **\"Yes, install\"** bol do (ya Terminal/PowerShell mein `brew install ffmpeg` / `winget install Gyan.FFmpeg` run kar lo).\n\n"
+              "**Step 4: Storyboard Check Karo & Render Karo (Mandatory Gate)**\n"
+              "• Ye skill seedha render nahi karti — pehle aapko `work/storyboard/storyboard.png` (har shot ke real 3D + 2D frames) dikhayegi!\n"
+              "• Kuch change karwana ho (text, number, shot) to chat mein bol do.\n"
+              "• Sab sahi lage to chat mein **`OK`** likho → Final MP4 video (`1080p`, 3D animations + voiceover + 70+ synced SFX + music bed) render ho jayegi! 🎬🔥\n\n"
+              "---\n\n"
+              "⚡ **METHOD 2: 1-Click Auto-Install (Claude Code / Google Antigravity / Gemini CLI / Codex)**\n"
+              "• Apna AI coding agent open karo aur sirf ye message paste karke Enter maar do:\n"
+              "```text\n"
+              "Install this skill for me: https://github.com/growithAST/Paise-Decode-Skill-AST\n"
+              "Follow INSTALL_FOR_AI.md in that repo. I am not a developer, so do every step yourself,\n"
+              "explain simply, and ask me before installing any program.\n"
+              "```\n"
+              "• Install hone ke baad nayi chat kholo aur type karo: **`/paisa-decode-reels`** 🚀"
+          )
+
+          p1 = {
+              "content": msg1,
+              "embeds": [{
+                  "title": "GitHub - growithAST/Paise-Decode-Skill-AST",
+                  "description": "Make Indian money / business explainer videos (3D isometric dioramas, 3D characters, boards, notebook, VS screen, synced SFX) for free on Mac & Windows.",
+                  "url": "https://github.com/growithAST/Paise-Decode-Skill-AST",
+                  "color": 5793266,
+              }]
+          }
+          r1 = urllib.request.Request(f"https://discord.com/api/v10/channels/{ch_id}/messages", data=json.dumps(p1).encode("utf-8"), headers=disc_headers, method="POST")
+          urllib.request.urlopen(r1, timeout=20).read()
+          time.sleep(2)
+          r2 = urllib.request.Request(f"https://discord.com/api/v10/channels/{ch_id}/messages", data=json.dumps({"content": msg2}).encode("utf-8"), headers=disc_headers, method="POST")
+          urllib.request.urlopen(r2, timeout=20).read()
+          print("Posted both messages to #all-skill from GitHub Actions cloud backup!")
+          EOF
