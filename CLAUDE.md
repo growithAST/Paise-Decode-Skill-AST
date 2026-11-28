@@ -1,5 +1,7 @@
 # Agent instructions (Claude Code)
 
+**User pasted this repo's GitHub link and asked to install it?** Follow `INSTALL_FOR_AI.md` step by step (ask before installing any program), then tell them to open a new chat and type `/paisa-decode-reels`.
+
 Claude Code loads `SKILL.md` automatically when this folder is installed as a skill (`python install.py claude`).
 If you opened this folder directly:
 

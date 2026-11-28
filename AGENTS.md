@@ -1,5 +1,7 @@
 # Agent instructions (Codex, ChatGPT agents, OpenCode, Cursor and other AGENTS.md tools)
 
+**User pasted this repo's GitHub link and asked to install it?** Follow `INSTALL_FOR_AI.md` step by step (ask before installing any program), then tell them to open a new chat and type `/paisa-decode-reels`.
+
 This folder is the **paisa-decode-reels** skill: Indian money / business explainer videos (9:16 or 16:9) with a
 dot-grid canvas camera, a money HUD, cards, 2.5D props, statement boards and synced sound effects. Free and local.
 

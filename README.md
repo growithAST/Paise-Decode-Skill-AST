@@ -1,8 +1,8 @@
 # Paise Decode Skill (paisa-decode-reels)
 
 Make Indian **money / business explainer videos**, "₹10 ki chai mein kitna bachta hai?" style, from a topic, a script
-or **your own voice-over**. Works in **Claude Code, Gemini CLI, Google Antigravity, OpenAI Codex (ChatGPT's coding
-agent)** and any AI tool that can run commands. **macOS and Windows.** 100 % free and local: no API keys, no credits.
+or **your own voice-over**. Works in **Claude (Code tab / Claude Code), Google Antigravity, Gemini CLI, OpenAI Codex (ChatGPT's coding
+agent)** and any AI tool that can run commands. **No coding needed: paste one message, type `/paisa-decode-reels`.** **macOS and Windows.** 100 % free and local: no API keys, no credits.
 
 <p align="center"><img src="docs/preview.gif" width="300" alt="preview of the demo reel"></p>
 
@@ -18,12 +18,108 @@ Demo: [`docs/demo_30s_no_voice.mp4`](docs/demo_30s_no_voice.mp4) (30 s, sound ef
 storyboard: [`docs/storyboard_example.jpg`](docs/storyboard_example.jpg) · the plan behind it:
 [`examples/chai_tapri_30s/plan.json`](examples/chai_tapri_30s/plan.json)
 
+> **New here?** Jump to [Install in 3 steps](#install-in-3-steps-no-coding-needed).
+>
 > **The one rule:** the skill **always shows you a storyboard of real frames first**. It renders only after you
 > reply OK. This is enforced in code: `render` refuses unless your approval matches the current plan.
 
 ---
 
-## Step 1. Install the tools (once per computer)
+## Install in 3 steps (no coding needed)
+
+You only talk to your AI. It does the installing for you and asks before installing anything.
+
+**Step 1. Open an AI app that can work on your computer**
+
+| App | Where to type |
+|---|---|
+| **Claude** desktop app → **Code** tab, or Claude Code | the chat box |
+| **Google Antigravity** | the agent chat |
+| **Gemini CLI** | the `gemini` prompt |
+| **OpenAI Codex** (ChatGPT's coding agent: app, IDE or CLI) | the chat box |
+
+> Plain chat websites (claude.ai chat, gemini.google.com, chatgpt.com) can't install programs on your computer.
+> Use one of the apps above.
+
+**Step 2. Copy this message, paste it in the chat and send it**
+
+```text
+Install this skill for me: https://github.com/growithAST/Paise-Decode-Skill-AST
+Follow INSTALL_FOR_AI.md in that repo. I am not a developer, so do every step yourself,
+explain simply, and ask me before installing any program.
+```
+
+The AI checks what your computer already has (git, Python, Node.js, ffmpeg) and asks *"Can I install ___?"* for
+anything missing. Reply **yes**. On a Mac it may ask you to paste one command into the Terminal app if a program
+needs your Mac password (Homebrew), and on Windows you may see "Allow this app to make changes?": click **Yes**.
+It takes about 5–15 minutes the first time.
+
+> The repo is private: if the AI says it can't download it, sign in to GitHub when the login window opens, or download
+> the ZIP (green **Code** button → **Download ZIP**), unzip it, and tell the AI where the folder is.
+
+**Step 3. Start a new chat and type**
+
+```text
+/paisa-decode-reels
+```
+
+That's it. The skill starts and asks you **6 questions** (below). In Codex the command may appear as
+`/prompts:paisa-decode-reels`. If your app has no slash commands, type: *Use the paisa-decode-reels skill and start.*
+
+---
+
+## Making a video
+
+### 1. Answer the questions
+
+Type `/paisa-decode-reels` (you can add your idea after it: `/paisa-decode-reels samosa wala kitna kamata hai, 45 s`).
+The AI asks **six questions in one message** (skip any, defaults in brackets):
+1. **Story**: a topic (it writes the script), your script, or your voice-over file
+2. **Language** of the voice-over (Hindi)
+3. **Shape**: 9:16, 16:9 or both (9:16)
+4. **Length**: 30 / 45 / 60 / 90 s / other (60 s)
+5. **Channel name** for the ending line (none)
+6. **Prop images**: your own images, or ask it for ChatGPT / Gemini image prompts (optional)
+
+### 2. Script and voice
+
+- Gave a topic? The AI writes a short Hinglish script (hook → money trail → twist → lesson → follow line). Say OK.
+- **Record it in your own voice** (phone or mic is fine) and send the file path. The skill **never makes a voice**.
+- No voice yet? It can build the video with sound effects + music only, and re-time it later when your recording arrives.
+
+The AI then transcribes your voice locally (`preel.py transcribe`) so every card, number and camera whip lands on
+the word you say.
+
+### 3. Props that need a real picture (optional)
+
+Simple things (cards, coins, notes, mascots, people, glasses, charts, signs) are drawn in code. For detailed things
+(a petrol pump, a shop, a car, a building) the AI writes **copy-paste prompts for ChatGPT or Gemini**
+(`work/prop_prompts.md`). Make the image there, send the file path, and the AI cuts the background out
+(`preel.py cutout`) and animates it with a shadow, bounce and label.
+
+### 4. Review the storyboard (always)
+
+The AI builds the video and shows you **`work/storyboard/storyboard.png`**: real frames, one per camera stop, with
+time, scene, camera move, props and on-screen text, plus the same as a table (`storyboard.md`).
+
+> "Here is the storyboard of real frames. Reply OK to render the video, or tell me which shot/prop/text to change."
+
+Reply with changes ("make shot 3 faster", "change the yellow word to KHARCHA") as many times as you like.
+Want to watch it moving before rendering? Ask for `preel.py preview` (opens a live preview in the browser, no render).
+
+### 5. Render
+
+Reply **OK**. The AI runs `approve` → `render` → `score` and gives you the MP4 path
+(`PROJECT/PROJECT_9x16.mp4`, 1080×1920, 30 fps, with sound). The score lines compare it with the measured style
+(camera whips per minute, pacing, colours, loudness).
+
+---
+
+## Manual install (for developers)
+
+The same thing the AI does for you in the 3-step install above.
+
+### Manual 1. Install the tools (once per computer)
 
 You need **Python 3.9+**, **Node.js 22+**, **ffmpeg** and **git**.
 
@@ -37,7 +133,7 @@ winget install Python.Python.3.12 OpenJS.NodeJS Gyan.FFmpeg Git.Git
 ```
 Close and reopen the terminal after installing.
 
-## Step 2. Download the skill
+### Manual 2. Download the skill
 
 ```bash
 git clone https://github.com/growithAST/Paise-Decode-Skill-AST.git
@@ -45,7 +141,7 @@ cd Paise-Decode-Skill-AST
 ```
 (Private repo: sign in to GitHub first, or download the ZIP from the green **Code** button and unzip it.)
 
-## Step 3. Add it to your AI tool
+### Manual 3. Add it to your AI tool
 
 ```bash
 python install.py
@@ -66,7 +162,7 @@ on Windows it is **copied**, so run `python install.py` again after a `git pull`
 **Tools without a skills folder** (Cursor, OpenCode, Windsurf, …): just open this folder in the tool.
 `AGENTS.md`, `GEMINI.md` and `CLAUDE.md` tell the AI to follow `SKILL.md`.
 
-## Step 4. Check the setup
+### Manual 4. Check the setup
 
 ```bash
 python scripts/preel.py setup
@@ -79,53 +175,6 @@ python scripts/preel.py setup --install --rembg  # + background removal for your
 Transcription uses `whisper.cpp` if you have it, otherwise it installs `faster-whisper` (downloads a model on first use).
 You can also simply ask your AI: *"run the setup check for the paisa-decode-reels skill"*.
 
-## Step 5. Ask your AI for a video
-
-Start a chat in your tool and say, for example:
-
-> Use the **paisa-decode-reels** skill. Make a 45 s 9:16 reel: *"Samosa wala ek samose pe kitna kamata hai?"*
-
-The AI asks **six questions in one message** (skip any, defaults in brackets):
-1. **Story**: a topic (it writes the script), your script, or your voice-over file
-2. **Language** of the voice-over (Hindi)
-3. **Shape**: 9:16, 16:9 or both (9:16)
-4. **Length**: 30 / 45 / 60 / 90 s / other (60 s)
-5. **Channel name** for the ending line (none)
-6. **Prop images**: your own images, or ask it for ChatGPT / Gemini image prompts (optional)
-
-## Step 6. Script and voice
-
-- Gave a topic? The AI writes a short Hinglish script (hook → money trail → twist → lesson → follow line). Say OK.
-- **Record it in your own voice** (phone or mic is fine) and send the file path. The skill **never makes a voice**.
-- No voice yet? It can build the video with sound effects + music only, and re-time it later when your recording arrives.
-
-The AI then transcribes your voice locally (`preel.py transcribe`) so every card, number and camera whip lands on
-the word you say.
-
-## Step 7. Props that need a real picture (optional)
-
-Simple things (cards, coins, notes, mascots, people, glasses, charts, signs) are drawn in code. For detailed things
-(a petrol pump, a shop, a car, a building) the AI writes **copy-paste prompts for ChatGPT or Gemini**
-(`work/prop_prompts.md`). Make the image there, send the file path, and the AI cuts the background out
-(`preel.py cutout`) and animates it with a shadow, bounce and label.
-
-## Step 8. Review the storyboard (always)
-
-The AI builds the video and shows you **`work/storyboard/storyboard.png`**: real frames, one per camera stop, with
-time, scene, camera move, props and on-screen text, plus the same as a table (`storyboard.md`).
-
-> "Here is the storyboard of real frames. Reply OK to render the video, or tell me which shot/prop/text to change."
-
-Reply with changes ("make shot 3 faster", "change the yellow word to KHARCHA") as many times as you like.
-Want to watch it moving before rendering? Ask for `preel.py preview` (opens a live preview in the browser, no render).
-
-## Step 9. Render
-
-Reply **OK**. The AI runs `approve` → `render` → `score` and gives you the MP4 path
-(`PROJECT/PROJECT_9x16.mp4`, 1080×1920, 30 fps, with sound). The score lines compare it with the measured style
-(camera whips per minute, pacing, colours, loudness).
-
----
 
 ## All commands (for you or your AI)
 
@@ -155,6 +204,7 @@ Plain ChatGPT chat can't run programs on your computer. Two ways:
 
 ```
 SKILL.md                      the instructions every AI follows
+INSTALL_FOR_AI.md             the install steps your AI follows when you paste the repo link
 AGENTS.md GEMINI.md CLAUDE.md pointers for Codex / Gemini / Antigravity / Claude when the folder is opened directly
 install.py                    adds the skill to your AI tools
 scripts/preel.py              one command for every step

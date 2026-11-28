@@ -19,7 +19,15 @@ description: >-
 `SKILL_DIR` = the folder this file is in. Run every script with any Python 3.9+, the same way on macOS and Windows:
 `python "SKILL_DIR/scripts/preel.py" <command> …` (use `python3` on macOS if `python` is missing).
 
-Assume the user is a beginner: say in one or two plain sentences what each step does and what comes next, always
+## Start (the user typed `/paisa-decode-reels`, "start", or asked for a video)
+Do this right away, without waiting for more instructions:
+1. Run the setup check (Step 0) quietly. If something is missing, ask once to install it (say what and how big);
+   install only after a yes. If everything is READY, don't mention it beyond one line.
+2. Send the start questions (Step 1) in **one** message. If the user already said some answers (topic, length …),
+   fill them in and ask only the rest.
+Installing for the first time from the GitHub link? Follow `INSTALL_FOR_AI.md`.
+
+Assume the user is a beginner (not a developer): say in one or two plain sentences what each step does and what comes next, always
 give full paths, and never leave them guessing what you need.
 
 ## Hard rules
