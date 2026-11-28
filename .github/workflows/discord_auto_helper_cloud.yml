@@ -1,0 +1,235 @@
+name: Discord Auto-Skill Helper Bot (100% Free Cloud Backup)
+
+on:
+  schedule:
+    # Runs every 10 minutes in the cloud (takes ~3 seconds per run; 100% FREE on public repos!)
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: discord-auto-helper
+  cancel-in-progress: false
+
+jobs:
+  auto_helper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Discord #general and Reply to Unanswered Skill Questions
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import datetime, json, os, re, time, urllib.request
+
+          disc_tok = os.environ["DISCORD_TOKEN"].strip()
+          if disc_tok.lower().startswith("bot "):
+              disc_tok = disc_tok[4:].strip()
+
+          GENERAL_CHANNEL_ID = "1574302082129854521"
+          ALL_SKILL_CHANNEL_ID = "1575034378067640330"
+          PDF_GUIDES_CHANNEL_ID = "1574307306378760222"
+          BOT_ID = "1575375252358438963"
+          OWNER_USERNAME = "growithast"
+
+          PAISA_GITHUB_URL = "https://github.com/growithAST/Paise-Decode-Skill-AST"
+          ZACKD_GITHUB_URL = "https://github.com/growithAST/ZackD-style-skill"
+          MM_GITHUB_URL = "https://github.com/growithAST/mm-reels"
+
+          headers = {
+              "Authorization": f"Bot {disc_tok}",
+              "Content-Type": "application/json",
+              "User-Agent": "DiscordBot (https://youtube.com/@grow_with_ast, 1.0)",
+          }
+
+          # Wait 20 seconds so if Abhijeet's Mac is awake and polling every 15s, the Mac replies first
+          time.sleep(20)
+
+          req = urllib.request.Request(
+              f"https://discord.com/api/v10/channels/{GENERAL_CHANNEL_ID}/messages?limit=25",
+              headers=headers,
+          )
+          with urllib.request.urlopen(req, timeout=20) as r:
+              messages = json.loads(r.read().decode("utf-8"))
+
+          # Build set of message IDs that the bot (or owner) has ALREADY replied to
+          already_replied_to = set()
+          for m in messages:
+              author = m.get("author") or {}
+              is_bot = bool(author.get("bot")) or str(author.get("id")) == BOT_ID
+              is_owner = (author.get("username") or "").lower() == OWNER_USERNAME
+              ref = m.get("referenced_message") or m.get("message_reference") or {}
+              ref_id = ref.get("id") or ref.get("message_id")
+              if (is_bot or is_owner) and ref_id:
+                  already_replied_to.add(str(ref_id))
+
+          # Check if 7:00 AM IST (01:30 UTC on 2026-11-29) has passed
+          now_utc = datetime.datetime.now(datetime.timezone.utc)
+          paisa_released = now_utc >= datetime.datetime(2026, 11, 29, 1, 30, 0, tzinfo=datetime.timezone.utc)
+
+          def is_paisa_topic(t):
+              return bool(re.search(r"\b(paisa\s*decode|paise\s*decode|paisadecode|paisedecode|paisa-decode-reels|preel\.py|hydrogen|gemini\s*desktop|pani\s*puri|petrol\s*pump|business\s*explainer|money\s*explainer)\b", t))
+
+          def is_zackd_topic(t):
+              return bool(re.search(r"\b(zack\s*d|zackd|jack\s*d|jackd|blender|mcp|real3d|real[\s-]*3d|chili|mirchi|\.blend|google\s*flow)\b", t))
+
+          def is_mm_topic(t):
+              return bool(re.search(r"\b(mm[\s-]*style|mm[\s-]*reels|meanwhile\s*mayank|mayank|maynak|maya\s*effects|chai\s*video)\b", t))
+
+          def build_reply(m):
+              author = m.get("author") or {}
+              if author.get("bot") or str(author.get("id")) == BOT_ID:
+                  return None
+              if (author.get("username") or "").lower() == OWNER_USERNAME:
+                  return None
+              content = (m.get("content") or "").strip()
+              if not content:
+                  return None
+              t = content.lower()
+              bot_mentioned = f"<@{BOT_ID}>" in content or "ast bot" in t
+              if len(t) < 4 and not bot_mentioned:
+                  return None
+              if not bot_mentioned and re.search(r"\b(message\s+me|dm\s+me|inbox\s+me|contact\s+me|hire\s+me|paid\s+work)\b", t):
+                  return None
+
+              is_paisa = is_paisa_topic(t)
+              is_zackd = is_zackd_topic(t)
+              is_mm = is_mm_topic(t)
+              has_q = any(q in t for q in ("?", "kaise", "kese", "kya", "kaha", "kidhar", "kha", "kahan", "link", "dedo", "bhejo", "chahiye", "milega", "milegi", "nhi mil", "nahi mil", "how", "where", "error", "issue", "problem", "doubt", "help", "batao", "fix", "connect", "install", "setup", "upload", "download"))
+
+              if any(k in t for k in ("failed to access", "isn't a connected folder", "connected folder", "folder access", "brew install ffmpeg", "ffmpeg install", "preel.py", "storyboard.png", "hydrogen model", "gemini desktop")) and (has_q or bot_mentioned):
+                  return (
+                      f"Bhai **Paisa Decode 3D Skill (`Paise-Decode-Skill-AST`)** ko **Gemini Desktop (Hydrogen)** mein chalane ke liye:\n"
+                      f"1️⃣ Skill ZIP aur apna voiceover ek folder (e.g. `Documents/PaiseDecode`) mein unzip karke rakho.\n"
+                      f"2️⃣ Gemini Desktop mein **`+` / Folders** pe click karke us folder ko connect karo, phir `SKILL.md` ka path paste karke `'Use this skill and start'` likho.\n"
+                      f"3️⃣ `ffmpeg` missing bole toh Terminal mein `brew install ffmpeg` (Windows PowerShell: `winget install Gyan.FFmpeg`) run karo. Storyboard aane ke baad **`OK`** likhoge tabhi final MP4 render hogi! Full steps <#{ALL_SKILL_CHANNEL_ID}> mein hain. 🚀"
+                  )
+
+              if any(k in t for k in ("60 mb", "60mb", "upload nahi", "upload nehi", "upload nhi", "file too large", "zip upload", "size bada", "real3d-explainer-shorts.zip")):
+                  if is_paisa:
+                      return f"Bhai **Paisa Decode Skill** ki ZIP seedha chat mein upload mat karo — use ek folder (`Documents/PaiseDecode`) mein **unzip** karo, Gemini Desktop mein **`+` / Folders** se wo folder connect karo, aur andar ke `SKILL.md` ka path chat mein paste karo! Full guide <#{ALL_SKILL_CHANNEL_ID}> mein hai. 🚀"
+                  return (
+                      f"Bhai poora GitHub repo ZIP direct upload mat karo!\n"
+                      f"• **Paisa Decode 3D Skill**: ZIP ko folder mein unzip karo → Gemini Desktop mein `Folders` se add karo → `SKILL.md` ka path do (<#{ALL_SKILL_CHANNEL_ID}>).\n"
+                      f"• **Zack D 3D Skill**: Unzip karke andar se **`dist/real3d-explainer-shorts.zip`** Claude Settings → Capabilities → Skills mein upload karo!\n"
+                      f"• **MM-Style Reels**: Unzip karke folder path Claude Code/Antigravity ko do! 🚀"
+                  )
+
+              if any(k in t for k in ("blender connect", "connect blender", "claude ko blender", "blender se connect", "blender mcp", "mcp plugin", "mcp connect", "connectors", "blender render")) and (has_q or bot_mentioned):
+                  return (
+                      f"Bhai **Claude ko Blender se connect (MCP)** karne ke simple steps:\n"
+                      f"1️⃣ **Blender** (free) aur **Claude Desktop** install karo.\n"
+                      f"2️⃣ Claude Desktop mein `+` icon → **Plugins → Manage plugins → Connectors** → **Blender** search karke Install & Enable karo.\n"
+                      f"3️⃣ Phir repo ({ZACKD_GITHUB_URL}) se `prompts/02_make_video_storyboard_blender.md` ka prompt Claude mein paste kar do! *(Aur bina Blender ke 3D business videos banani hain toh nayi **Paisa Decode Skill** <#{ALL_SKILL_CHANNEL_ID}> mein dekho!)* 🎬"
+                  )
+
+              if any(k in t for k in ("phone par", "phone me", "phone pe", "phone mai", "mobile me", "mobile par", "mobile pe", "bina laptop", "without laptop", "bina blender", "without blender", "bina claude pro", "free claude", "claude free", "termux", "android")) and (has_q or any(w in t for w in ("chale", "chalega", "chalaye", "work", "kaam", "banaye", "skill"))):
+                  return (
+                      f"Bhai agar **Free / Bina Blender / Phone** mein banana chahte ho toh:\n"
+                      f"1️⃣ **Laptop par 100% Free (Bina Blender / Bina Claude Pro)**: Nayi **Paisa Decode 3D Skill** Free **Gemini Desktop (Hydrogen)** aur **Antigravity** pe chalti hai (<#{ALL_SKILL_CHANNEL_ID}>)!\n"
+                      f"2️⃣ **Phone Users**: `{ZACKD_GITHUB_URL}` ke andar `prompts/06_ai_video_tool_prompt.md` ChatGPT/Gemini mein paste karo, ya <#{PDF_GUIDES_CHANNEL_ID}> mein **Phone Claude Code PDF** dekho! 📱"
+                  )
+
+              where_words = ("skill", "link", "github", "repo", "file", "zip", "prompt", "kaha", "kidhar", "kha", "kahan", "dedo", "bhejo", "chahiye", "milega", "milegi", "download")
+              if is_paisa and any(w in t for w in where_words) and has_q and paisa_released:
+                  return (
+                      f"📢 **Paisa Decode Style 3D + 2D Business Explainer Skill (`Paise-Decode-Skill-AST`) ab GitHub pe upload ho gayi hai!** 🎉💰\n\n"
+                      f"🔗 **GitHub Link:** {PAISA_GITHUB_URL}\n"
+                      f"*(Link kholo → green **Code** button → **Download ZIP** → folder mein unzip karo aur Free **Gemini Desktop (Hydrogen) / Claude Code / Antigravity** mein use karo! Full steps <#{ALL_SKILL_CHANNEL_ID}> mein hain.)*"
+                  )
+              if is_zackd and any(w in t for w in where_words) and has_q:
+                  return (
+                      f"Bhai **Zack D Style 3D Shorts Skill** <#{ALL_SKILL_CHANNEL_ID}> mein upload ho gayi hai! 🎉🌶️\n"
+                      f"🔗 **Direct GitHub Link**: {ZACKD_GITHUB_URL}\n"
+                      f"*(Link kholo → green **Code** button → **Download ZIP**!)*"
+                  )
+              if is_mm and any(w in t for w in where_words) and has_q:
+                  return (
+                      f"Bhai **MM-Style Reels Skill** <#{ALL_SKILL_CHANNEL_ID}> channel mein hai! 🚀\n"
+                      f"🔗 **Direct GitHub Link**: {MM_GITHUB_URL}"
+                  )
+
+              general_where_patterns = [
+                  r"\bskills?\s*(kaha|kidhar|kha|kahan|link|dedo|bhejo|chahiye|milega|milegi|mil\s*nhi|nahi\s*mil)",
+                  r"\bskills?\s*(kaise|kaha\s*se|kidhar\s*se)\s*(milega|milegi|lu|le|get)",
+                  r"(kaha|kidhar|kha|kahan)\s*(hai|h|he|par|pe|milega|milegi|se)\s*(the\s+|new\s+)?skills?",
+                  r"where\s+(is|are|to\s+get|to\s+find|can\s+i\s+get|i\s+can\s+get|do\s+i\s+get|can\s+i\s+find)\s+(the\s+|new\s+)?skills?",
+                  r"how\s+(to|can\s+i|do\s+i)\s+(get|find)\s+(the\s+|new\s+)?skills?",
+                  r"\b(new|nayi|naya|latest)\s*skills?\s*(kaha|kidhar|link|dedo|bhejo|aya|aaya|upload)",
+                  r"github\s*(ka\s*)?link\s*(dedo|bhejo|kaha|kidhar)",
+                  r"all[\s-]*skill\s*(kaha|kidhar)",
+              ]
+              if any(re.search(pat, t) for pat in general_where_patterns):
+                  if paisa_released:
+                      return (
+                          f"Bhai saari skills aur step-by-step guides <#{ALL_SKILL_CHANNEL_ID}> channel mein hain! 🚀\n"
+                          f"• 🆕💰 **Paisa Decode Style 3D + 2D Business Explainer Skill (`Paise-Decode-Skill-AST`)**: {PAISA_GITHUB_URL}\n"
+                          f"• 🌶️ **Zack D Style 3D Shorts Skill**: {ZACKD_GITHUB_URL}\n"
+                          f"• 🎨 **MM-Style Reels Skill**: {MM_GITHUB_URL}\n"
+                          f"*(GitHub link kholo → green **Code** button → **Download ZIP** dabao!)*"
+                      )
+                  return (
+                      f"Bhai saari skills aur step-by-step guides <#{ALL_SKILL_CHANNEL_ID}> channel mein hain! 🚀\n"
+                      f"• 🆕 **Zack D Style 3D Shorts Skill**: {ZACKD_GITHUB_URL}\n"
+                      f"• 🎨 **MM-Style Reels Skill**: {MM_GITHUB_URL}"
+                  )
+
+              use_doubt_patterns = [
+                  r"skills?\s*kaise\s*(use|install|setup|chalaye|run|add)",
+                  r"(paisa\s*decode|paise\s*decode|hydrogen|gemini)\s*.*?(kaise|kese)\s*(use|banaye|bnaye|setup|chalaye|install)",
+                  r"how\s*to\s*(use|install|setup|run)\s*(the\s+|this\s+)?(skill|paisa|zack|mm)",
+                  r"skill\s*(me|mein|mai)\s*(error|doubt|problem|issue|phas|stuck)",
+              ]
+              if any(re.search(pat, t) for pat in use_doubt_patterns) and paisa_released:
+                  return (
+                      f"Bhai **Paisa Decode 3D Video Skill** ({PAISA_GITHUB_URL}) use karne ke 2 super easy tarike hain (full guide <#{ALL_SKILL_CHANNEL_ID}> mein hai):\n"
+                      f"• **Free Gemini Desktop (Hydrogen Model)**: Skill ZIP aur voiceover ek folder (`Documents/PaiseDecode`) mein unzip karo → Gemini Desktop mein **`+` / Folders** se folder add karo → `SKILL.md` ka path paste karke `'Use this skill and start'` likho → 6 questions ka jawab do → Storyboard dekh ke **`OK`** likho aur MP4 render ho jayegi!\n"
+                      f"• **1-Click Install (Claude Code / Antigravity / Gemini CLI / Codex)**: Chat mein `Install this skill for me: {PAISA_GITHUB_URL}` paste karo aur phir `/paisa-decode-reels` type karo! 🎬🔥"
+                  )
+
+              if bot_mentioned:
+                  return (
+                      f"Bhai main **Grow With AST Bot** hoon! 🤖\n"
+                      f"• 🆕💰 **Paisa Decode Style 3D + 2D Skill**: {PAISA_GITHUB_URL} (<#{ALL_SKILL_CHANNEL_ID}>)\n"
+                      f"• 🌶️ **Zack D Style 3D Shorts Skill**: {ZACKD_GITHUB_URL} (<#{ALL_SKILL_CHANNEL_ID}>)\n"
+                      f"• 🎨 **MM-Style Reels Skill**: {MM_GITHUB_URL} (<#{ALL_SKILL_CHANNEL_ID}>)\n"
+                      f"• 📱 **Phone Claude Code PDF Guide**: <#{PDF_GUIDES_CHANNEL_ID}>\n"
+                      f"Kisi bhi step ya error mein doubt ho toh screenshot yahin bhej do! 🚀"
+                  )
+              return None
+
+          # Check recent messages from the last 25 minutes that haven't been replied to yet
+          replied_count = 0
+          for m in reversed(messages[:15]):
+              mid = str(m["id"])
+              if mid in already_replied_to:
+                  continue
+              # Parse timestamp so we only reply to recent messages (within last 30 mins)
+              ts_str = m.get("timestamp", "")
+              try:
+                  msg_dt = datetime.datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                  if (now_utc - msg_dt).total_seconds() > 1800:
+                      continue
+              except Exception:
+                  pass
+
+              reply_text = build_reply(m)
+              if reply_text:
+                  payload = {
+                      "content": reply_text,
+                      "message_reference": {"message_id": mid, "channel_id": GENERAL_CHANNEL_ID, "fail_if_not_exists": False},
+                      "allowed_mentions": {"replied_user": True},
+                  }
+                  r_req = urllib.request.Request(
+                      f"https://discord.com/api/v10/channels/{GENERAL_CHANNEL_ID}/messages",
+                      data=json.dumps(payload).encode("utf-8"),
+                      headers=headers,
+                      method="POST",
+                  )
+                  urllib.request.urlopen(r_req, timeout=20).read()
+                  print(f"Cloud Bot replied to message {mid}!")
+                  replied_count += 1
+                  time.sleep(1)
+
+          print(f"Cloud check complete. Replied to {replied_count} message(s).")
+          EOF
